@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#F4EEE2" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Miyuki" />
+<title>Miyuki Pattern Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#F4EEE2;
+    --bg-2:#EBE3D2;
+    --paper:#FBF7EE;
+    --ink:#1F1A14;
+    --ink-2:#5C5043;
+    --ink-3:#8C7E6C;
+    --line:#D8CDB8;
+    --line-2:#E8DFCB;
+    --accent:#C9472A;
+    --accent-2:#9E2F18;
+    --accent-soft:#F3D9CD;
+    --moss:#5E7148;
+    --indigo:#2E3A6B;
+    --shadow: 0 1px 0 rgba(31,26,20,.04), 0 8px 24px -12px rgba(31,26,20,.18);
+    --shadow-sm: 0 1px 0 rgba(31,26,20,.04), 0 2px 6px -2px rgba(31,26,20,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Plus Jakarta Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* subtle paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(circle at 25% 30%, rgba(140,126,108,.05) 0, transparent 40%),
+      radial-gradient(circle at 75% 70%, rgba(201,71,42,.04) 0, transparent 50%);
+  }
+
+  /* ---------- Layout ---------- */
+  .app{
+    position:relative;z-index:1;
+    height:100vh;display:grid;
+    grid-template-rows:auto auto 1fr;
+  }
+
+  header.brand{
+    padding:14px 22px 10px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    background: linear-gradient(180deg, var(--paper) 0%, var(--bg) 100%);
+  }
+  .logo{
+    display:flex;align-items:baseline;gap:10px;
+  }
+  .logo .mark{
+    width:30px;height:30px;border-radius:50%;
+    background: radial-gradient(circle at 30% 30%, #E27260, var(--accent) 60%, var(--accent-2));
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,.18), inset 2px 2px 3px rgba(255,255,255,.35);
+    align-self:center;
+  }
+  .logo h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:-.01em;
+    margin:0;
+    font-variation-settings:"opsz" 144;
+  }
+  .logo h1 em{
+    font-style:italic; color:var(--accent); font-weight:500;
+  }
+  .logo .sub{
+    font-size:11px;color:var(--ink-3);
+    text-transform:uppercase;letter-spacing:.18em;
+    margin-left:4px;
+    border-left:1px solid var(--line);
+    padding-left:10px;
+  }
+
+  /* Stitch tabs */
+  .stitch-tabs{
+    display:flex;gap:4px;
+    background:var(--paper);
+    padding:4px;border-radius:999px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow-sm);
+  }
+  .stitch-tab{
+    appearance:none;border:0;background:transparent;
+    font-family:inherit;font-size:12.5px;font-weight:600;
+    color:var(--ink-2);
+    padding:7px 14px;border-radius:999px;cursor:pointer;
+    letter-spacing:.02em;
+    transition: all .15s ease;
+    display:flex;align-items:center;gap:7px;
+  }
+  .stitch-tab .ico{width:14px;height:14px;display:inline-block}
+  .stitch-tab:hover{color:var(--ink)}
+  .stitch-tab.active{
+    background:var(--ink); color:var(--paper);
+    box-shadow: 0 1px 2px rgba(0,0,0,.18);
+  }
+
+  /* Toolbar */
+  .toolbar{
+    display:flex;align-items:center;gap:14px;
+    padding:10px 22px;
+    border-bottom:1px solid var(--line);
+    background: var(--bg-2);
+    flex-wrap:wrap;
+  }
+  .tool-group{
+    display:flex;align-items:center;gap:6px;
+    padding-right:14px;
+    border-right:1px solid var(--line);
+  }
+  .tool-group:last-child{border-right:0;padding-right:0}
+  .tool-label{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.16em;
+    color:var(--ink-3);font-weight:600;margin-right:4px;
+  }
+  .btn{
+    appearance:none;border:1px solid var(--line);
+    background:var(--paper);
+    font-family:inherit;font-size:13px;font-weight:500;
+    color:var(--ink);
+    padding:7px 12px;border-radius:8px;cursor:pointer;
+    transition: all .12s ease;
+    display:inline-flex;align-items:center;gap:6px;
+    box-shadow:var(--shadow-sm);
+  }
+  .btn:hover{background:#fff;transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.icon{padding:7px 8px}
+  .btn.primary{
+    background:var(--ink);color:var(--paper);border-color:var(--ink);
+  }
+  .btn.primary:hover{background:#000}
+  .btn.accent{
+    background:var(--accent);color:#fff;border-color:var(--accent-2);
+  }
+  .btn.accent:hover{background:var(--accent-2)}
+  .btn.ghost{background:transparent;border-color:transparent;box-shadow:none}
+  .btn.ghost:hover{background:rgba(31,26,20,.06)}
+  .btn[aria-pressed="true"]{
+    background:var(--ink);color:var(--paper);border-color:var(--ink);
+  }
+  .btn .kbd{
+    font-size:10px;color:var(--ink-3);
+    background:var(--bg);
+    padding:1px 5px;border-radius:4px;margin-left:2px;
+    font-family: ui-monospace, monospace;
+  }
+  .btn[aria-pressed="true"] .kbd{background:rgba(255,255,255,.15);color:rgba(255,255,255,.7)}
+
+  .num-input{
+    display:inline-flex;align-items:center;
+    border:1px solid var(--line);border-radius:8px;
+    background:var(--paper);overflow:hidden;
+  }
+  .num-input button{
+    appearance:none;border:0;background:transparent;
+    width:26px;height:30px;font-size:14px;color:var(--ink-2);
+    cursor:pointer;font-family:inherit;
+  }
+  .num-input button:hover{background:rgba(31,26,20,.06);color:var(--ink)}
+  .num-input input{
+    width:46px;border:0;background:transparent;
+    text-align:center;font-family:'Fraunces', serif;font-size:14px;font-weight:600;
+    color:var(--ink); padding:0;
+    outline:none;
+  }
+  .num-input .label{
+    padding:0 8px;font-size:11px;color:var(--ink-3);
+    border-right:1px solid var(--line);height:30px;display:flex;align-items:center;
+    text-transform:uppercase;letter-spacing:.1em;font-weight:600;
+  }
+
+  /* Main */
+  main{
+    display:grid;
+    grid-template-columns: 280px 1fr 280px;
+    overflow:hidden;
+  }
+
+  aside.panel{
+    background: var(--paper);
+    border-right:1px solid var(--line);
+    display:flex;flex-direction:column;
+    overflow:hidden;
+  }
+  aside.panel.right{
+    border-right:0;border-left:1px solid var(--line);
+  }
+
+  .panel-head{
+    padding:16px 18px 10px;
+    border-bottom:1px solid var(--line-2);
+  }
+  .panel-head h2{
+    margin:0;
+    font-family:'Fraunces', serif;font-size:14px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.14em;
+    color:var(--ink);
+  }
+  .panel-head p{
+    margin:4px 0 0;font-size:11.5px;color:var(--ink-3);
+  }
+
+  /* Active color preview */
+  .active-color{
+    display:flex;align-items:center;gap:10px;
+    padding:12px 18px;
+    background:linear-gradient(180deg, var(--bg-2) 0%, var(--paper) 100%);
+    border-bottom:1px solid var(--line-2);
+  }
+  .swatch-lg{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--accent);
+    box-shadow: inset -3px -4px 6px rgba(0,0,0,.22), inset 3px 3px 4px rgba(255,255,255,.4),
+                0 1px 3px rgba(0,0,0,.15);
+    flex-shrink:0;
+  }
+  .active-info{
+    display:flex;flex-direction:column;line-height:1.25;min-width:0;
+  }
+  .active-info .code{
+    font-family:'Fraunces', serif;font-size:14px;font-weight:600;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .active-info .name{
+    font-size:11.5px;color:var(--ink-3);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+
+  /* Palette tabs */
+  .pal-tabs{
+    display:flex;
+    padding:10px 18px 0;
+    gap:14px;
+    border-bottom:1px solid var(--line-2);
+  }
+  .pal-tab{
+    appearance:none;border:0;background:transparent;
+    font-family:inherit;font-size:12px;font-weight:600;
+    color:var(--ink-3);
+    padding:6px 0 8px;cursor:pointer;
+    border-bottom:2px solid transparent;
+    text-transform:uppercase;letter-spacing:.1em;
+    transition:all .15s ease;
+  }
+  .pal-tab:hover{color:var(--ink-2)}
+  .pal-tab.active{color:var(--ink);border-color:var(--accent)}
+
+  .pal-panels{
+    flex:1;overflow:hidden;position:relative;
+  }
+  .pal-panel{
+    position:absolute;inset:0;
+    overflow-y:auto;padding:14px 16px;
+    display:none;
+  }
+  .pal-panel.active{display:block}
+
+  /* Search */
+  .pal-search{
+    width:100%;
+    padding:7px 10px;
+    border:1px solid var(--line);
+    background:var(--bg);border-radius:6px;
+    font-family:inherit;font-size:12.5px;color:var(--ink);
+    outline:none;
+    margin-bottom:10px;
+  }
+  .pal-search:focus{border-color:var(--accent);background:#fff}
+
+  /* Color grid */
+  .swatch-grid{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:6px;
+  }
+  .swatch{
+    aspect-ratio:1;
+    border-radius:50%;
+    cursor:pointer;
+    position:relative;
+    box-shadow: inset -2px -3px 4px rgba(0,0,0,.22), inset 2px 2px 3px rgba(255,255,255,.4),
+                0 1px 2px rgba(0,0,0,.1);
+    transition: transform .12s ease;
+    border: 2px solid transparent;
+  }
+  .swatch:hover{transform:scale(1.12);z-index:2}
+  .swatch.selected{
+    border-color:var(--ink);
+    transform:scale(1.08);
+  }
+  .swatch[title]{}
+  .swatch-tooltip{
+    position:fixed;pointer-events:none;
+    background:var(--ink);color:var(--paper);
+    padding:5px 8px;border-radius:6px;font-size:11px;
+    font-family:inherit;z-index:1000;
+    box-shadow:var(--shadow);
+    opacity:0;transition:opacity .1s ease;
+    white-space:nowrap;
+  }
+  .swatch-tooltip.visible{opacity:1}
+
+  /* Custom panel */
+  .custom-area{display:flex;flex-direction:column;gap:14px}
+  .custom-row{
+    display:flex;gap:10px;align-items:center;
+  }
+  .picker-wrap{
+    width:60px;height:60px;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);position:relative;
+    flex-shrink:0;
+    cursor:pointer;
+  }
+  .picker-wrap input[type="color"]{
+    position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);
+    border:0;padding:0;cursor:pointer;
+  }
+  .hex-input{
+    flex:1;min-width:0;
+    padding:8px 10px;border:1px solid var(--line);background:var(--bg);
+    border-radius:8px;font-family:'Fraunces', serif;font-size:14px;color:var(--ink);
+    text-transform:uppercase;outline:none;
+  }
+  .hex-input:focus{border-color:var(--accent);background:#fff}
+  .recent-area .label{
+    font-size:11px;color:var(--ink-3);text-transform:uppercase;
+    letter-spacing:.14em;font-weight:600;margin-bottom:8px;
+  }
+
+  /* Canvas section */
+  section.stage{
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    background:
+      repeating-linear-gradient(45deg, var(--bg) 0 12px, var(--bg-2) 12px 24px);
+    position:relative;
+  }
+  .stage-info{
+    padding:8px 18px;
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    font-size:12px;color:var(--ink-2);
+  }
+  .stage-info .meta{display:flex;gap:18px;align-items:center}
+  .stage-info .meta strong{
+    color:var(--ink);font-family:'Fraunces',serif;font-size:13px;font-weight:600;
+  }
+  .zoom-ctrl{display:flex;align-items:center;gap:6px}
+  .stage-scroll{
+    flex:1;overflow:auto;padding:30px;display:flex;align-items:flex-start;justify-content:center;
+  }
+  .canvas-wrap{
+    background:var(--paper);
+    padding:20px;
+    border:1px solid var(--line);
+    box-shadow: 0 4px 18px -8px rgba(31,26,20,.25), 0 1px 0 rgba(255,255,255,.6) inset;
+    border-radius:4px;
+    position:relative;
+  }
+  .canvas-wrap canvas{
+    display:block;
+    image-rendering:auto;
+    cursor:crosshair;
+  }
+  .canvas-wrap.tool-erase canvas{cursor:not-allowed}
+  .canvas-wrap.tool-fill canvas{cursor:cell}
+  .canvas-wrap.tool-eyedropper canvas{cursor:copy}
+
+  /* Right panel: counts */
+  .totals{
+    padding:14px 18px;
+    border-bottom:1px solid var(--line-2);
+    background: linear-gradient(180deg, var(--bg-2) 0%, var(--paper) 100%);
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  }
+  .stat{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;
+  }
+  .stat .l{
+    font-size:10px;color:var(--ink-3);text-transform:uppercase;
+    letter-spacing:.14em;font-weight:600;
+  }
+  .stat .v{
+    font-family:'Fraunces',serif;font-size:22px;font-weight:600;
+    color:var(--ink);line-height:1.1;margin-top:2px;
+    font-variation-settings:"opsz" 144;
+  }
+  .counts-list{
+    flex:1;overflow-y:auto;padding:10px 14px;
+  }
+  .count-row{
+    display:flex;align-items:center;gap:10px;
+    padding:7px 8px;border-radius:8px;
+    cursor:pointer;
+    transition:background .12s ease;
+  }
+  .count-row:hover{background:rgba(31,26,20,.04)}
+  .count-row.active{background:var(--accent-soft)}
+  .count-row .sw{
+    width:22px;height:22px;border-radius:50%;
+    flex-shrink:0;
+    box-shadow: inset -2px -2px 3px rgba(0,0,0,.22), inset 2px 2px 2px rgba(255,255,255,.35);
+  }
+  .count-row .info{flex:1;min-width:0}
+  .count-row .info .code{
+    font-family:'Fraunces',serif;font-size:13px;font-weight:600;color:var(--ink);
+    line-height:1.15;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .count-row .info .name{
+    font-size:10.5px;color:var(--ink-3);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .count-row .qty{
+    font-family:'Fraunces',serif;font-size:14px;font-weight:600;
+    color:var(--ink);
+    background:var(--bg);
+    padding:2px 8px;border-radius:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .empty-state{
+    padding:40px 16px;text-align:center;
+    color:var(--ink-3);font-size:12.5px;line-height:1.5;
+  }
+  .empty-state .ico{font-size:28px;display:block;margin-bottom:8px;opacity:.5}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;inset:0;
+    background:rgba(31,26,20,.45);
+    backdrop-filter: blur(4px);
+    z-index:100;
+    display:none;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .modal-overlay.open{display:flex}
+  .modal{
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow: 0 20px 60px -10px rgba(0,0,0,.4);
+    width:100%;max-width:680px;
+    max-height:90vh;overflow:auto;
+  }
+  .modal-head{
+    padding:18px 24px 14px;
+    border-bottom:1px solid var(--line);
+    display:flex;align-items:flex-end;justify-content:space-between;
+  }
+  .modal-head h2{
+    margin:0;
+    font-family:'Fraunces',serif;font-size:22px;font-weight:600;
+    font-variation-settings:"opsz" 144;
+    letter-spacing:-.01em;
+  }
+  .modal-head p{
+    margin:3px 0 0;font-size:13px;color:var(--ink-2);
+  }
+  .modal-close{
+    appearance:none;border:0;background:transparent;
+    width:32px;height:32px;border-radius:50%;
+    font-size:18px;cursor:pointer;color:var(--ink-2);
+  }
+  .modal-close:hover{background:rgba(31,26,20,.08);color:var(--ink)}
+  .modal-body{padding:20px 24px}
+  .modal-foot{
+    padding:14px 24px 18px;
+    border-top:1px solid var(--line);
+    display:flex;justify-content:flex-end;gap:8px;
+  }
+
+  .upload-zone{
+    border:2px dashed var(--line);
+    border-radius:12px;padding:30px;
+    text-align:center;
+    background:var(--bg);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .upload-zone:hover, .upload-zone.dragover{
+    border-color:var(--accent);background:var(--accent-soft);
+  }
+  .upload-zone .big{font-size:32px;margin-bottom:6px}
+  .upload-zone p{margin:4px 0;font-size:13.5px;color:var(--ink-2)}
+  .upload-zone p.sm{font-size:11px;color:var(--ink-3)}
+
+  .image-preview{
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+    margin-top:10px;
+  }
+  .preview-card{
+    background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;
+  }
+  .preview-card .label{
+    padding:8px 12px;font-size:11px;
+    text-transform:uppercase;letter-spacing:.12em;
+    color:var(--ink-3);font-weight:600;
+    border-bottom:1px solid var(--line-2);
+  }
+  .preview-card .body{
+    padding:12px;display:flex;align-items:center;justify-content:center;
+    min-height:180px;background:#fff;
+    background-image:
+      linear-gradient(45deg, #f5f5f5 25%, transparent 25%),
+      linear-gradient(-45deg, #f5f5f5 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #f5f5f5 75%),
+      linear-gradient(-45deg, transparent 75%, #f5f5f5 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  .preview-card img, .preview-card canvas{
+    max-width:100%;max-height:240px;display:block;
+  }
+
+  .form-row{
+    display:flex;align-items:center;gap:12px;
+    margin:14px 0 6px;
+    flex-wrap:wrap;
+  }
+  .form-row label{
+    font-size:11.5px;color:var(--ink-2);font-weight:600;
+    text-transform:uppercase;letter-spacing:.1em;
+  }
+  .form-row .hint{
+    font-size:11.5px;color:var(--ink-3);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{
+    background:var(--line);border-radius:10px;border:2px solid var(--paper);
+  }
+  ::-webkit-scrollbar-thumb:hover{background:var(--ink-3)}
+
+  /* SVG icons inline */
+  .ic{width:14px;height:14px;display:inline-block;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ic-lg{width:16px;height:16px}
+
+  /* Toast */
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--paper);
+    padding:10px 16px;border-radius:10px;
+    font-size:13px;font-weight:500;
+    box-shadow:var(--shadow);
+    opacity:0;transition: all .25s ease;
+    z-index:200;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Bead size + unit toggle */
+  .bead-size-select{
+    appearance:none;
+    border:1px solid var(--line);
+    background:var(--paper);
+    padding:7px 26px 7px 11px;
+    border-radius:8px;
+    font-family:'Fraunces', serif;font-size:13px;font-weight:600;
+    color:var(--ink);
+    cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%231F1A14' stroke-width='1.5'><path d='M3 5l3 3 3-3'/></svg>");
+    background-repeat:no-repeat;background-position:right 8px center;background-size:10px;
+    box-shadow:var(--shadow-sm);
+    outline:none;
+  }
+  .bead-size-select:hover{background-color:#fff}
+  .unit-toggle{
+    display:inline-flex;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--paper);
+    padding:2px;
+    box-shadow:var(--shadow-sm);
+  }
+  .unit-toggle button{
+    appearance:none;border:0;background:transparent;
+    font-family:inherit;font-size:11px;font-weight:600;
+    color:var(--ink-3);
+    padding:5px 10px;border-radius:6px;cursor:pointer;
+    text-transform:uppercase;letter-spacing:.08em;
+    transition: all .12s ease;
+  }
+  .unit-toggle button:hover{color:var(--ink)}
+  .unit-toggle button.active{
+    background:var(--ink);color:var(--paper);
+  }
+
+  /* Range slider */
+  input[type="range"].range{
+    appearance:none;-webkit-appearance:none;
+    width:110px;height:4px;
+    background:var(--line);border-radius:99px;
+    outline:none;cursor:pointer;
+  }
+  input[type="range"].range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--paper);
+    cursor:pointer;box-shadow:var(--shadow-sm);
+  }
+  input[type="range"].range::-moz-range-thumb{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--accent);border:2px solid var(--paper);
+    cursor:pointer;
+  }
+  /* Tiny color picker */
+  .color-tiny{
+    width:30px;height:30px;border:1px solid var(--line);
+    border-radius:8px;cursor:pointer;padding:2px;
+    background:var(--paper);
+  }
+  .color-tiny::-webkit-color-swatch-wrapper{padding:0;border-radius:5px;overflow:hidden}
+  .color-tiny::-webkit-color-swatch{border:0;border-radius:5px}
+  /* Modal stitch tabs (compact) */
+  .modal-stitch{margin:0 !important}
+  .modal-stitch .stitch-tab{
+    padding:5px 11px;font-size:11.5px;
+  }
+  /* Inline select */
+  .inline-select{
+    appearance:none;
+    border:1px solid var(--line);background:var(--paper);
+    padding:4px 22px 4px 9px;border-radius:6px;
+    font-family:inherit;font-size:11.5px;font-weight:600;
+    color:var(--ink);cursor:pointer;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%231F1A14' stroke-width='1.5'><path d='M3 5l3 3 3-3'/></svg>");
+    background-repeat:no-repeat;background-position:right 6px center;background-size:9px;
+    outline:none;
+  }
+  /* Form-row styling */
+  .form-row .ks{
+    font-size:11.5px;color:var(--ink-3);font-weight:500;
+  }
+
+  /* ===== Mobile labels (hidden by default) ===== */
+  .lbl-short{display:none}
+
+  /* ===== Bottom Sheet handle (mobile only) ===== */
+  .sheet-handle{display:none}
+
+  /* ===== Mobile Tab Bar (hidden by default) ===== */
+  .mobile-tabbar{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    background:var(--paper);
+    border-top:1px solid var(--line);
+    box-shadow: 0 -2px 8px rgba(0,0,0,.04);
+    z-index:30;
+  }
+  .mobile-tabbar button{
+    appearance:none;border:1px solid var(--line);
+    background:var(--bg);
+    font-family:inherit;font-size:13px;font-weight:600;
+    color:var(--ink);
+    padding:10px 12px;border-radius:10px;cursor:pointer;
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-tabbar button.active{
+    background:var(--ink);color:var(--paper);border-color:var(--ink);
+  }
+  .mobile-tabbar .mob-color{
+    flex:0 0 46px;height:46px;
+    padding:0;border-radius:50%;
+    background:var(--accent);
+    border:2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--line),
+                inset -3px -4px 6px rgba(0,0,0,.22),
+                inset 3px 3px 4px rgba(255,255,255,.4);
+  }
+
+  .mobile-overlay{
+    position:fixed;inset:0;
+    background:rgba(31,26,20,.45);
+    backdrop-filter:blur(2px);
+    z-index:35;
+    opacity:0;pointer-events:none;
+    transition: opacity .25s ease;
+  }
+  body.show-palette .mobile-overlay,
+  body.show-counts .mobile-overlay{
+    opacity:1;pointer-events:auto;
+  }
+
+  /* ===== Tablet & Phone (≤ 900px) ===== */
+  @media (max-width: 900px){
+    .app{
+      grid-template-rows: auto auto 1fr auto;
+    }
+    /* Header compactness */
+    header.brand{padding:10px 14px 8px}
+    .logo .sub{display:none}
+    .logo h1{font-size:17px}
+    .logo .mark{width:24px;height:24px}
+    .stitch-tabs{padding:3px}
+    .stitch-tab{padding:6px 11px;font-size:11.5px;gap:5px}
+    .stitch-tab .ic{width:12px;height:12px}
+
+    /* Toolbar: horizontally scrollable strip */
+    .toolbar{
+      padding:8px 14px;
+      gap:10px;
+      flex-wrap:nowrap;
+      overflow-x:auto;
+      overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .toolbar::-webkit-scrollbar{display:none}
+    .tool-group{
+      flex-shrink:0;
+      padding-right:10px;
+      gap:5px;
+    }
+    .tool-group:last-child{margin-left:0}
+    .tool-label{display:none}
+    .bead-size-select{font-size:11.5px;padding:6px 22px 6px 9px}
+
+    /* Main: panels become bottom sheets, stage takes full width */
+    main{
+      grid-template-columns:1fr;
+      position:relative;
+    }
+    aside.panel, aside.panel.right{
+      position:fixed;
+      bottom:0;left:0;right:0;
+      max-height:75vh;
+      height:auto;
+      border-right:0 !important;
+      border-left:0 !important;
+      border-top:1px solid var(--line);
+      border-radius:18px 18px 0 0;
+      transform:translateY(100%);
+      transition: transform .28s cubic-bezier(.32,.72,.12,1);
+      z-index:40;
+      box-shadow: 0 -10px 30px rgba(0,0,0,.18);
+      padding-bottom:env(safe-area-inset-bottom, 0);
+      display:flex;flex-direction:column;
+    }
+    body.show-palette aside.panel:not(.right){transform:translateY(0)}
+    body.show-counts aside.panel.right{transform:translateY(0)}
+
+    .sheet-handle{
+      display:block;
+      width:42px;height:4px;
+      background:var(--line);
+      border-radius:2px;
+      margin:10px auto 4px;
+      flex-shrink:0;
+    }
+    .pal-panels{min-height:200px}
+    .counts-list{max-height:35vh}
+
+    /* Show mobile tabbar */
+    .mobile-tabbar{display:flex}
+
+    /* Stage tweaks */
+    .stage-info{
+      flex-wrap:wrap;
+      gap:6px 14px;
+      padding:7px 14px;
+      font-size:11.5px;
+    }
+    .stage-info .meta{gap:14px;flex-wrap:wrap}
+    .stage-scroll{padding:18px}
+    .canvas-wrap{padding:14px}
+
+    /* Modal compactness */
+    .modal{max-height:95vh;border-radius:14px}
+    .modal-head{padding:14px 18px 10px}
+    .modal-head h2{font-size:19px}
+    .modal-body{padding:14px 18px}
+    .form-row{gap:8px;margin:10px 0 4px}
+    .image-preview{grid-template-columns:1fr}
+    .preview-card .body{min-height:140px}
+    .num-input input{width:38px}
+  }
+
+  /* ===== Phone (≤ 600px) — even tighter ===== */
+  @media (max-width: 600px){
+    /* Hide full label, show short */
+    .stitch-tab .lbl-full{display:none}
+    .stitch-tab .lbl-short{display:inline}
+    .stitch-tab{padding:5px 9px;font-size:11px}
+
+    /* Toolbar buttons more compact */
+    .btn{padding:6px 10px;font-size:12px}
+    .btn.icon{padding:6px 7px}
+
+    /* Logo even smaller */
+    .logo h1{font-size:15px}
+
+    /* Stage info tighter */
+    .stage-info{padding:6px 12px;font-size:10.5px}
+    .stage-info .meta{gap:10px}
+
+    /* Modal full-screen on tiny phones */
+    .modal-overlay{padding:0}
+    .modal{
+      max-width:100%;height:100vh;max-height:100vh;
+      border-radius:0;
+    }
+  }
+
+  /* ===== Touch device optimizations ===== */
+  @media (hover: none){
+    .btn, .swatch, .stitch-tab, .pal-tab, .unit-toggle button{
+      -webkit-tap-highlight-color: transparent;
+    }
+    canvas{touch-action:none}
+    .swatch:hover{transform:none}
+    .swatch:active{transform:scale(1.12)}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="brand">
+    <div class="logo">
+      <span class="mark"></span>
+      <h1>Miyuki <em>Pattern Studio</em></h1>
+      <span class="sub">Boncuk Tasarım Atölyesi</span>
+    </div>
+    <div class="stitch-tabs" id="stitchTabs">
+      <button class="stitch-tab active" data-stitch="square">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><rect x="14" y="14" width="6" height="6"/></svg>
+        <span class="lbl-full">Kare / Loom</span><span class="lbl-short">Kare</span>
+      </button>
+      <button class="stitch-tab" data-stitch="brick">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="9" height="5" rx="2"/><rect x="13" y="4" width="9" height="5" rx="2"/><rect x="7" y="11" width="9" height="5" rx="2"/><rect x="2" y="18" width="9" height="3" rx="1.5"/><rect x="18" y="18" width="4" height="3" rx="1.5"/><rect x="13" y="11" width="9" height="5" rx="2"/></svg>
+        <span class="lbl-full">Brick Stitch</span><span class="lbl-short">Brick</span>
+      </button>
+      <button class="stitch-tab" data-stitch="peyote">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="2" width="5" height="9" rx="2"/><rect x="3" y="13" width="5" height="9" rx="2"/><rect x="10" y="7" width="5" height="9" rx="2"/><rect x="17" y="2" width="5" height="9" rx="2"/><rect x="17" y="13" width="5" height="9" rx="2"/></svg>
+        <span class="lbl-full">Peyote</span><span class="lbl-short">Peyote</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ TOOLBAR ============ -->
+  <div class="toolbar">
+    <div class="tool-group">
+      <span class="tool-label">Araç</span>
+      <button class="btn icon" data-tool="paint" aria-pressed="true" title="Boya (B)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M3 21l3.5-1L18 8.5 15.5 6 4 17.5 3 21z"/><path d="M14 7l3 3"/></svg>
+      </button>
+      <button class="btn icon" data-tool="erase" title="Sil (E)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M5 15l8-8 6 6-8 8H7l-2-2v-4z"/><path d="M11 9l6 6"/></svg>
+      </button>
+      <button class="btn icon" data-tool="fill" title="Doldur (G)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7-7 7-7-7z"/><path d="M19 16c0 1.5 1 3 1 3"/></svg>
+      </button>
+      <button class="btn icon" data-tool="eyedropper" title="Renk Seç (I)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M15 4l5 5-9 9H6v-5l9-9z"/><path d="M13 6l5 5"/></svg>
+      </button>
+    </div>
+
+    <div class="tool-group">
+      <span class="tool-label">Boncuk</span>
+      <select class="bead-size-select" id="beadSizeSelect" title="Miyuki Delica boncuk boyutu">
+        <option value="15/0">15/0 · DBS · 1.3×1.0mm</option>
+        <option value="11/0" selected>11/0 · DB · 1.6×1.3mm</option>
+        <option value="10/0">10/0 · DBM · 2.0×1.5mm</option>
+        <option value="8/0">8/0 · DBL · 3.0×2.5mm</option>
+      </select>
+    </div>
+
+    <div class="tool-group">
+      <span class="tool-label">Boyut</span>
+      <div class="num-input">
+        <span class="label">G</span>
+        <button id="colsDown">−</button>
+        <input type="number" id="colsInput" value="30" min="2" max="200" />
+        <button id="colsUp">+</button>
+      </div>
+      <div class="num-input">
+        <span class="label">Y</span>
+        <button id="rowsDown">−</button>
+        <input type="number" id="rowsInput" value="30" min="2" max="200" />
+        <button id="rowsUp">+</button>
+      </div>
+      <div class="unit-toggle" id="mainUnitToggle">
+        <button class="active" data-unit="bead">Boncuk</button>
+        <button data-unit="cm">cm</button>
+      </div>
+    </div>
+
+    <div class="tool-group">
+      <button class="btn" id="btnImage">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+        Resim Yükle
+      </button>
+    </div>
+
+    <div class="tool-group">
+      <button class="btn icon" id="btnUndo" title="Geri Al (Ctrl+Z)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M9 14l-4-4 4-4"/><path d="M5 10h9a5 5 0 0 1 0 10h-3"/></svg>
+      </button>
+      <button class="btn icon" id="btnRedo" title="İleri Al (Ctrl+Y)">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M15 14l4-4-4-4"/><path d="M19 10h-9a5 5 0 0 0 0 10h3"/></svg>
+      </button>
+      <button class="btn icon" id="btnClear" title="Temizle">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4h6v3"/></svg>
+      </button>
+    </div>
+
+    <div class="tool-group" style="margin-left:auto">
+      <button class="btn" id="btnExportPng">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+        PNG
+      </button>
+      <button class="btn primary" id="btnExportPdf">
+        <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+        PDF Desen
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <!-- LEFT: Palette -->
+    <aside class="panel" id="palettePanel">
+      <div class="sheet-handle"></div>
+      <div class="active-color">
+        <div class="swatch-lg" id="activeSwatch"></div>
+        <div class="active-info">
+          <span class="code" id="activeCode">DB-723</span>
+          <span class="name" id="activeName">Opaque Red</span>
+        </div>
+      </div>
+
+      <div class="pal-tabs">
+        <button class="pal-tab active" data-pal="delica">Miyuki Delica</button>
+        <button class="pal-tab" data-pal="custom">Özel</button>
+      </div>
+
+      <div class="pal-panels">
+        <div class="pal-panel active" id="palDelica">
+          <input type="text" class="pal-search" id="delicaSearch" placeholder="Renk ara (DB-723, kırmızı...)" />
+          <div class="swatch-grid" id="delicaGrid"></div>
+        </div>
+        <div class="pal-panel" id="palCustom">
+          <div class="custom-area">
+            <div class="custom-row">
+              <div class="picker-wrap">
+                <input type="color" id="customPicker" value="#C9472A" />
+              </div>
+              <input type="text" class="hex-input" id="hexInput" value="#C9472A" maxlength="7" />
+            </div>
+            <div>
+              <button class="btn accent" id="addCustomBtn" style="width:100%;justify-content:center">
+                <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Bu Rengi Aktif Yap
+              </button>
+            </div>
+            <div class="recent-area">
+              <div class="label">Son Kullanılanlar</div>
+              <div class="swatch-grid" id="recentGrid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Canvas -->
+    <section class="stage">
+      <div class="stage-info">
+        <div class="meta">
+          <span>Izgara: <strong id="metaSize">30 × 30</strong></span>
+          <span>Fiziksel: <strong id="metaPhysical">~ 4.8 × 3.9 cm</strong></span>
+          <span>Toplam: <strong id="metaCells">900</strong></span>
+          <span id="hoverInfo" style="color:var(--ink-3)"></span>
+        </div>
+        <div class="zoom-ctrl">
+          <button class="btn ghost" id="zoomOut" title="Uzaklaştır">−</button>
+          <span style="font-family:'Fraunces',serif;font-weight:600;min-width:48px;text-align:center" id="zoomLabel">100%</span>
+          <button class="btn ghost" id="zoomIn" title="Yakınlaştır">+</button>
+          <button class="btn ghost" id="zoomFit" title="Sığdır">Sığdır</button>
+        </div>
+      </div>
+      <div class="stage-scroll" id="stageScroll">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="beadCanvas"></canvas>
+        </div>
+      </div>
+      <div class="swatch-tooltip" id="tooltip"></div>
+    </section>
+
+    <!-- RIGHT: Counts -->
+    <aside class="panel right" id="countsPanel">
+      <div class="sheet-handle"></div>
+      <div class="panel-head">
+        <h2>Boncuk Sayımı</h2>
+        <p>Renk başına kullanım — alışveriş listesi</p>
+      </div>
+      <div class="totals">
+        <div class="stat">
+          <div class="l">Toplam</div>
+          <div class="v" id="totalBeads">0</div>
+        </div>
+        <div class="stat">
+          <div class="l">Renk Sayısı</div>
+          <div class="v" id="colorCount">0</div>
+        </div>
+      </div>
+      <div class="counts-list" id="countsList">
+        <div class="empty-state">
+          <span class="ico">◯</span>
+          Henüz boncuk eklenmedi.<br/>
+          Soldan bir renk seçip ızgaraya tıkla.
+        </div>
+      </div>
+      <div style="padding:12px 14px;border-top:1px solid var(--line-2);background:var(--bg-2);display:flex;flex-direction:column;gap:7px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.1em;font-weight:600;justify-content:space-between">
+          <span>Başlangıç</span>
+          <select class="inline-select" id="startFromSelect">
+            <option value="top">Üstten (1. sıra üstte)</option>
+            <option value="bottom">Alttan (1. sıra altta)</option>
+          </select>
+        </div>
+        <button class="btn" id="btnExportRows" style="width:100%;justify-content:center">
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="6" cy="6" r="1.2" fill="currentColor"/><circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="6" cy="18" r="1.2" fill="currentColor"/></svg>
+          Sıra Talimatları (.txt)
+        </button>
+        <button class="btn" id="btnExportList" style="width:100%;justify-content:center">
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 12h8"/><path d="M8 16h6"/></svg>
+          Alışveriş Listesi (.txt)
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Mobile tab bar (only shown on small screens) -->
+  <nav class="mobile-tabbar">
+    <button id="mobPaletteBtn">
+      <svg class="ic ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="6.5" r="1.5" fill="currentColor"/><circle cx="6.5" cy="12" r="1.5" fill="currentColor"/><circle cx="17.5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="17.5" r="1.5" fill="currentColor"/></svg>
+      Palet
+    </button>
+    <button class="mob-color" id="mobColorBtn" aria-label="Aktif renk"></button>
+    <button id="mobCountsBtn">
+      <svg class="ic ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V9"/><path d="M12 19V5"/><path d="M19 19v-7"/></svg>
+      Sayım
+    </button>
+  </nav>
+</div>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<!-- ============ IMAGE MODAL ============ -->
+<div class="modal-overlay" id="imageModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>Resimden Desene</h2>
+        <p>Bir görsel yükle, ızgara boyutunu seç, paletten otomatik renk eşle.</p>
+      </div>
+      <button class="modal-close" id="modalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="upload-zone" id="uploadZone">
+        <div class="big">⌬</div>
+        <p><strong>Resim seç</strong> ya da buraya sürükle</p>
+        <p class="sm">PNG, JPG, WebP — yerel olarak işlenir, hiçbir yere yüklenmez.</p>
+        <input type="file" id="fileInput" accept="image/*" style="display:none" />
+      </div>
+
+      <div id="previewArea" style="display:none">
+        <!-- Stitch type -->
+        <div class="form-row">
+          <label>Örgü Tipi</label>
+          <div class="stitch-tabs modal-stitch" id="modalStitchTabs">
+            <button class="stitch-tab active" data-stitch="square">Kare</button>
+            <button class="stitch-tab" data-stitch="brick">Brick</button>
+            <button class="stitch-tab" data-stitch="peyote">Peyote</button>
+          </div>
+        </div>
+
+        <!-- Size + unit -->
+        <div class="form-row">
+          <label>Hedef Boyut</label>
+          <div class="num-input">
+            <span class="label">G</span>
+            <button id="prevColsDown">−</button>
+            <input type="number" id="prevColsInput" value="40" min="4" max="200" />
+            <button id="prevColsUp">+</button>
+          </div>
+          <div class="num-input">
+            <span class="label">Y</span>
+            <button id="prevRowsDown">−</button>
+            <input type="number" id="prevRowsInput" value="40" min="4" max="200" />
+            <button id="prevRowsUp">+</button>
+          </div>
+          <div class="unit-toggle" id="modalUnitToggle">
+            <button class="active" data-unit="bead">Boncuk</button>
+            <button data-unit="cm">cm</button>
+          </div>
+          <span class="hint" id="prevHint"></span>
+        </div>
+
+        <!-- Max colors (barem) -->
+        <div class="form-row">
+          <label>En Fazla Renk</label>
+          <input type="range" id="maxColorsRange" min="2" max="40" value="12" class="range" />
+          <span class="ks"><strong id="maxColorsVal">12</strong> renk</span>
+          <span class="hint">Az renk = daha kolay temin</span>
+        </div>
+
+        <!-- Background removal -->
+        <div class="form-row">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;text-transform:none;letter-spacing:0">
+            <input type="checkbox" id="removeBg" />
+            <span style="font-size:12.5px;color:var(--ink)">Arka planı kaldır</span>
+          </label>
+          <input type="color" id="bgColor" value="#FFFFFF" class="color-tiny" title="Arka plan rengi" />
+          <span class="ks">Tolerans</span>
+          <input type="range" id="bgTolerance" min="5" max="200" value="40" class="range" />
+          <span class="ks" id="bgTolVal">40</span>
+        </div>
+
+        <!-- Custom palette + dither -->
+        <div class="form-row">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;text-transform:none;letter-spacing:0">
+            <input type="checkbox" id="useCustomPalette" />
+            <span style="font-size:12.5px;color:var(--ink)">Sadece <strong>Özel renkler</strong>'i kullan</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:500;text-transform:none;letter-spacing:0;margin-left:auto">
+            <input type="checkbox" id="dither" />
+            <span style="font-size:12.5px;color:var(--ink)">Yumuşatma (dithering)</span>
+          </label>
+        </div>
+
+        <div class="image-preview">
+          <div class="preview-card">
+            <div class="label">Orijinal</div>
+            <div class="body"><img id="origImg" alt=""/></div>
+          </div>
+          <div class="preview-card">
+            <div class="label">Boncuk Önizleme <span id="prevColorCount" style="color:var(--ink-3);font-weight:400"></span></div>
+            <div class="body"><canvas id="previewCanvas"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="modalCancel">İptal</button>
+      <button class="btn primary" id="modalApply" disabled>Desene Uygula</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   MIYUKI DELICA PALETTE
+   Hex values are visual approximations of common DB codes.
+   For exact production matching consult a Miyuki color chart.
+   ========================================================= */
+const DELICA = [
+  // Whites & Creams
+  {code:'DB-200', name:'White Pearl',          hex:'#F5F1E5'},
+  {code:'DB-201', name:'White Ceylon',         hex:'#EDE6D2'},
+  {code:'DB-202', name:'Cream Ceylon',         hex:'#E8DCBE'},
+  {code:'DB-205', name:'Beige Ceylon',         hex:'#DDC9A2'},
+  {code:'DB-206', name:'Eggshell Pearl',       hex:'#E2D5BC'},
+  {code:'DB-209', name:'Lt Yellow Ceylon',     hex:'#F0DFA0'},
+  {code:'DB-351', name:'Matte White',          hex:'#EDE6D6'},
+  {code:'DB-352', name:'Matte Cream',          hex:'#DCCDA8'},
+
+  // Blacks & Greys
+  {code:'DB-10',  name:'Black',                hex:'#1A1A1A'},
+  {code:'DB-310', name:'Matte Black',          hex:'#262422'},
+  {code:'DB-301', name:'Gunmetal',             hex:'#3C3F44'},
+  {code:'DB-21',  name:'Nickel Plated',        hex:'#A6A8AB'},
+  {code:'DB-379', name:'Matte Grey',           hex:'#7C7468'},
+  {code:'DB-1455',name:'Silk Pale Grey',       hex:'#C5BFB2'},
+  {code:'DB-1136',name:'Duracoat Sterling',    hex:'#9498A0'},
+
+  // Reds
+  {code:'DB-43',  name:'Silver Lined Red',     hex:'#C7202B'},
+  {code:'DB-723', name:'Opaque Red',           hex:'#C5333D'},
+  {code:'DB-757', name:'Matte Red',            hex:'#A8242C'},
+  {code:'DB-654', name:'Dyed Cranberry',       hex:'#7B1B2A'},
+  {code:'DB-2354',name:'Duracoat Coral',       hex:'#E37260'},
+  {code:'DB-1779',name:'Op. Persimmon',        hex:'#D54526'},
+
+  // Pinks
+  {code:'DB-244', name:'Lined Light Pink',     hex:'#F4C4CA'},
+  {code:'DB-1371',name:'Bubblegum Pink',       hex:'#EE7E94'},
+  {code:'DB-1374',name:'Hot Pink',             hex:'#D4407A'},
+  {code:'DB-1377',name:'Dyed Magenta',         hex:'#A82A66'},
+  {code:'DB-2117',name:'Duracoat Blush',       hex:'#E8B0A8'},
+
+  // Oranges
+  {code:'DB-722', name:'Opaque Orange',        hex:'#E55B27'},
+  {code:'DB-651', name:'Pumpkin',              hex:'#D75D22'},
+  {code:'DB-1133',name:'Duracoat Tangerine',   hex:'#E8853A'},
+  {code:'DB-1593',name:'Matte Apricot',        hex:'#E8A06A'},
+
+  // Yellows
+  {code:'DB-721', name:'Opaque Yellow',        hex:'#F5C835'},
+  {code:'DB-1132',name:'Duracoat Lemon',       hex:'#F2D24A'},
+  {code:'DB-1581',name:'Matte Mustard',        hex:'#C8A934'},
+  {code:'DB-2102',name:'Duracoat Honey',       hex:'#D4A04A'},
+
+  // Greens
+  {code:'DB-733', name:'Opaque Mint',          hex:'#A6D4B6'},
+  {code:'DB-724', name:'Opaque Lime',          hex:'#A8C642'},
+  {code:'DB-655', name:'Dyed Forest',          hex:'#1F5D3A'},
+  {code:'DB-2126',name:'Duracoat Sage',        hex:'#7E9568'},
+  {code:'DB-1135',name:'Duracoat Pistachio',   hex:'#B5C672'},
+  {code:'DB-1134',name:'Duracoat Kiwi',        hex:'#5E8B3E'},
+  {code:'DB-877', name:'Matte Lt Aqua',        hex:'#9CCBC0'},
+  {code:'DB-2107',name:'Duracoat Spruce',      hex:'#3A6650'},
+
+  // Blues
+  {code:'DB-725', name:'Opaque Cyan',          hex:'#1F8CB7'},
+  {code:'DB-726', name:'Opaque Blue',          hex:'#234B9C'},
+  {code:'DB-216', name:'Lt Blue Pearl',        hex:'#A8C7DD'},
+  {code:'DB-2057',name:'Duracoat Navy',        hex:'#1F2D58'},
+  {code:'DB-1138',name:'Duracoat Sky',         hex:'#5A92BD'},
+  {code:'DB-1139',name:'Duracoat Teal',        hex:'#1F6B7A'},
+  {code:'DB-2103',name:'Duracoat Cobalt',      hex:'#26498F'},
+
+  // Purples
+  {code:'DB-661', name:'Dyed Purple',          hex:'#5A2C7A'},
+  {code:'DB-2138',name:'Duracoat Lilac',       hex:'#A88BC4'},
+  {code:'DB-1346',name:'Dyed Lavender',        hex:'#C0AAD2'},
+  {code:'DB-799', name:'Matte Plum',           hex:'#5E2A55'},
+
+  // Browns & Beiges
+  {code:'DB-769', name:'Matte Brown',          hex:'#5C3D2A'},
+  {code:'DB-734', name:'Opaque Tan',           hex:'#C4A07A'},
+  {code:'DB-2105',name:'Duracoat Caramel',     hex:'#A07045'},
+  {code:'DB-1592',name:'Matte Mocha',          hex:'#7A5A40'},
+  {code:'DB-2109',name:'Duracoat Walnut',      hex:'#5A3C28'},
+
+  // Metallics
+  {code:'DB-31',  name:'Galvanized Gold',      hex:'#D4A847'},
+  {code:'DB-35',  name:'Galvanized Silver',    hex:'#C2C4C7'},
+  {code:'DB-22',  name:'Bronze Metallic',      hex:'#8C6A3D'},
+  {code:'DB-451', name:'Galv. Dk Gold',        hex:'#A8862F'},
+  {code:'DB-1832',name:'Duracoat Galv Gold',   hex:'#C49942'},
+  {code:'DB-1851',name:'Duracoat Galv Champ',  hex:'#D6BC8A'},
+];
+
+DELICA.forEach(c => c.rgb = hexToRgb(c.hex));
+
+/* =========================================================
+   BEAD PHYSICAL DIMENSIONS (millimeters)
+   Approximate size of common Miyuki Delica beads.
+   w = bead width along a row, h = bead height between rows.
+   ========================================================= */
+const BEAD_DIMS = {
+  '15/0': {w: 1.3, h: 1.0},
+  '11/0': {w: 1.6, h: 1.3},
+  '10/0': {w: 2.0, h: 1.5},
+  '8/0':  {w: 3.0, h: 2.5},
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  stitchType: 'square',
+  cols: 30,
+  rows: 30,
+  grid: [],          // [row][col] = hex string OR null
+  meta: {},          // hex -> {code, name}
+  activeColor: '#C5333D',
+  activeMeta: {code:'DB-723', name:'Opaque Red'},
+  tool: 'paint',
+  history: [],
+  future: [],
+  customColors: [],  // recently used custom colors
+  paletteMode: 'delica',
+  zoom: 1,
+  beadSize: '11/0',
+  unit: 'bead',       // 'bead' or 'cm' for main toolbar
+  modalUnit: 'bead',  // for image modal
+};
+
+/* register Delica meta */
+DELICA.forEach(c => state.meta[c.hex.toUpperCase()] = {code:c.code, name:c.name});
+
+/* =========================================================
+   COLOR HELPERS
+   ========================================================= */
+function hexToRgb(h){
+  h = h.replace('#','');
+  if(h.length===3) h = h.split('').map(x=>x+x).join('');
+  const n = parseInt(h,16);
+  return [(n>>16)&255, (n>>8)&255, n&255];
+}
+function rgbToHex(r,g,b){
+  const t = v => Math.max(0,Math.min(255, Math.round(v))).toString(16).padStart(2,'0');
+  return ('#'+t(r)+t(g)+t(b)).toUpperCase();
+}
+function colorDist(a,b){
+  // weighted RGB distance (perceptual approximation)
+  const rm = (a[0]+b[0])/2;
+  const dr = a[0]-b[0], dg = a[1]-b[1], db = a[2]-b[2];
+  return Math.sqrt((2 + rm/256)*dr*dr + 4*dg*dg + (2 + (255-rm)/256)*db*db);
+}
+function nearestPaletteColor(rgb, palette){
+  let best = palette[0], bd = Infinity;
+  for(const p of palette){
+    const d = colorDist(rgb, p.rgb);
+    if(d < bd){ bd = d; best = p; }
+  }
+  return best;
+}
+
+/* simple Euclidean distance for bg removal */
+function simpleDist(a, b){
+  const dr = a[0]-b[0], dg = a[1]-b[1], db = a[2]-b[2];
+  return Math.sqrt(dr*dr + dg*dg + db*db);
+}
+
+/* Median cut color quantization — finds N representative colors from a pixel set */
+function medianCutQuantize(pixels, n){
+  if(pixels.length <= n) return pixels.slice();
+  const buckets = [pixels];
+  while(buckets.length < n){
+    let bestIdx = -1, bestRange = -1;
+    for(let i = 0; i < buckets.length; i++){
+      if(buckets[i].length < 2) continue;
+      const r = bucketRange(buckets[i]);
+      if(r.range > bestRange){ bestRange = r.range; bestIdx = i; }
+    }
+    if(bestIdx < 0) break;
+    const bucket = buckets[bestIdx];
+    const r = bucketRange(bucket);
+    bucket.sort((a, b) => a[r.channel] - b[r.channel]);
+    const mid = bucket.length >> 1;
+    buckets[bestIdx] = bucket.slice(0, mid);
+    buckets.push(bucket.slice(mid));
+  }
+  return buckets.map(b => {
+    let R=0, G=0, B=0;
+    for(const p of b){ R += p[0]; G += p[1]; B += p[2]; }
+    return [R/b.length, G/b.length, B/b.length];
+  });
+}
+function bucketRange(bucket){
+  let mnR=255,mnG=255,mnB=255,mxR=0,mxG=0,mxB=0;
+  for(const p of bucket){
+    if(p[0]<mnR)mnR=p[0]; if(p[0]>mxR)mxR=p[0];
+    if(p[1]<mnG)mnG=p[1]; if(p[1]>mxG)mxG=p[1];
+    if(p[2]<mnB)mnB=p[2]; if(p[2]>mxB)mxB=p[2];
+  }
+  const rR=mxR-mnR, rG=mxG-mnG, rB=mxB-mnB;
+  if(rR >= rG && rR >= rB) return {channel:0, range:rR};
+  if(rG >= rB) return {channel:1, range:rG};
+  return {channel:2, range:rB};
+}
+
+/* Row run-length encoding for written instructions */
+function rleRow(row){
+  if(row.length === 0) return [];
+  const groups = [];
+  let cur = row[0], count = 1;
+  for(let c = 1; c < row.length; c++){
+    if(row[c] === cur) count++;
+    else { groups.push({color: cur, count}); cur = row[c]; count = 1; }
+  }
+  groups.push({color: cur, count});
+  return groups;
+}
+function formatRowText(row){
+  let groups = rleRow(row);
+  while(groups.length && groups[0].color === null) groups.shift();
+  while(groups.length && groups[groups.length-1].color === null) groups.pop();
+  if(groups.length === 0) return '— boş sıra —';
+  return groups.map(g => {
+    if(g.color === null) return `${g.count}× —`;
+    const m = state.meta[g.color] || {code:'Özel'};
+    return `${g.count}× ${m.code}`;
+  }).join(', ');
+}
+function countNonNull(grid){
+  let n = 0;
+  for(const row of grid) for(const v of row) if(v) n++;
+  return n;
+}
+
+/* =========================================================
+   PHYSICAL SIZE HELPERS
+   ========================================================= */
+function getCellMM(stitch=state.stitchType){
+  const b = BEAD_DIMS[state.beadSize];
+  // peyote rotates beads 90° — swap dimensions
+  if(stitch === 'peyote') return {w: b.h, h: b.w};
+  return {w: b.w, h: b.h};
+}
+function getPhysicalSize(cols=state.cols, rows=state.rows){
+  const {w, h} = getCellMM();
+  let mmW = cols * w, mmH = rows * h;
+  if(state.stitchType === 'brick') mmW += w/2;
+  else if(state.stitchType === 'peyote') mmH += h/2;
+  return {mmW, mmH};
+}
+function beadsToCm(n, axis){
+  const {w, h} = getCellMM();
+  return n * (axis === 'w' ? w : h) / 10;
+}
+function cmToBeads(cm, axis){
+  const {w, h} = getCellMM();
+  return Math.max(2, Math.round(cm * 10 / (axis === 'w' ? w : h)));
+}
+
+/* =========================================================
+   GRID
+   ========================================================= */
+function initGrid(cols, rows){
+  state.cols = cols; state.rows = rows;
+  state.grid = Array.from({length: rows}, () => Array(cols).fill(null));
+  state.history = []; state.future = [];
+  scheduleDraw(); updateMeta(); updateCounts();
+}
+
+function resizeGrid(newCols, newRows){
+  pushHistory();
+  const old = state.grid;
+  const ng = Array.from({length:newRows}, (_,r) => Array.from({length:newCols}, (_,c) =>
+    (r < old.length && c < old[0].length) ? old[r][c] : null
+  ));
+  state.cols = newCols; state.rows = newRows; state.grid = ng;
+  scheduleDraw(); updateMeta(); updateCounts();
+}
+
+function pushHistory(){
+  state.history.push(JSON.stringify(state.grid));
+  if(state.history.length > 60) state.history.shift();
+  state.future = [];
+}
+function undo(){
+  if(state.history.length === 0) return;
+  state.future.push(JSON.stringify(state.grid));
+  state.grid = JSON.parse(state.history.pop());
+  state.rows = state.grid.length; state.cols = state.grid[0].length;
+  if(typeof updateMainSizeInputs === 'function') updateMainSizeInputs();
+  scheduleDraw(); updateMeta(); updateCounts();
+}
+function redo(){
+  if(state.future.length === 0) return;
+  state.history.push(JSON.stringify(state.grid));
+  state.grid = JSON.parse(state.future.pop());
+  state.rows = state.grid.length; state.cols = state.grid[0].length;
+  if(typeof updateMainSizeInputs === 'function') updateMainSizeInputs();
+  scheduleDraw(); updateMeta(); updateCounts();
+}
+
+/* =========================================================
+   GEOMETRY (for each stitch type)
+   ========================================================= */
+const BASE = 20; // pixels per longer-bead-dimension
+function getBeadSize(){
+  const z = state.zoom;
+  const cellMM = getCellMM(state.stitchType);
+  const longer = Math.max(cellMM.w, cellMM.h);
+  // Aspect derived from real bead dimensions:
+  //  Square / Brick  → wider than tall (e.g. 1.6 × 1.3)
+  //  Peyote          → taller than wide (rotated 90°)
+  return {bw: BASE * (cellMM.w / longer) * z, bh: BASE * (cellMM.h / longer) * z};
+}
+function getCanvasDims(){
+  const {bw, bh} = getBeadSize();
+  if(state.stitchType === 'square'){
+    return {w: state.cols*bw, h: state.rows*bh};
+  } else if(state.stitchType === 'brick'){
+    return {w: state.cols*bw + bw/2, h: state.rows*bh};
+  } else { // peyote
+    return {w: state.cols*bw, h: state.rows*bh + bh/2};
+  }
+}
+function cellBounds(r, c){
+  const {bw, bh} = getBeadSize();
+  if(state.stitchType === 'square'){
+    return {x:c*bw, y:r*bh, w:bw, h:bh};
+  } else if(state.stitchType === 'brick'){
+    const ox = (r % 2 === 1) ? bw/2 : 0;
+    return {x:c*bw + ox, y:r*bh, w:bw, h:bh};
+  } else {
+    const oy = (c % 2 === 1) ? bh/2 : 0;
+    return {x:c*bw, y:r*bh + oy, w:bw, h:bh};
+  }
+}
+function pixelToCell(px, py){
+  const {bw, bh} = getBeadSize();
+  if(state.stitchType === 'square'){
+    return {r: Math.floor(py/bh), c: Math.floor(px/bw)};
+  } else if(state.stitchType === 'brick'){
+    const r = Math.floor(py/bh);
+    const ox = (r % 2 === 1) ? bw/2 : 0;
+    const c = Math.floor((px - ox)/bw);
+    return {r, c};
+  } else {
+    const c = Math.floor(px/bw);
+    const oy = (c % 2 === 1) ? bh/2 : 0;
+    const r = Math.floor((py - oy)/bh);
+    return {r, c};
+  }
+}
+function inBounds(r, c){
+  return r >= 0 && r < state.rows && c >= 0 && c < state.cols;
+}
+
+/* =========================================================
+   DRAWING
+   ========================================================= */
+const canvas = document.getElementById('beadCanvas');
+const ctx = canvas.getContext('2d');
+let drawScheduled = false;
+function scheduleDraw(){
+  if(drawScheduled) return;
+  drawScheduled = true;
+  requestAnimationFrame(()=>{ drawScheduled = false; drawGrid(); });
+}
+
+function drawGrid(){
+  const {w, h} = getCanvasDims();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.width = Math.ceil(w*dpr);
+  canvas.height = Math.ceil(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const {bw, bh} = getBeadSize();
+  const radius = Math.min(bw, bh) * 0.4;
+
+  for(let r = 0; r < state.rows; r++){
+    for(let c = 0; c < state.cols; c++){
+      const {x, y} = cellBounds(r, c);
+      drawBead(x, y, bw, bh, state.grid[r][c], radius);
+    }
+  }
+}
+
+function drawBead(x, y, w, h, color, radius){
+  // empty cell
+  if(!color){
+    // soft empty bead (placeholder)
+    roundRectPath(x+1, y+1, w-2, h-2, radius);
+    ctx.fillStyle = 'rgba(216, 205, 184, 0.18)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(140, 126, 108, 0.30)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    return;
+  }
+  const rgb = hexToRgb(color);
+  // base fill
+  roundRectPath(x+0.5, y+0.5, w-1, h-1, radius);
+  ctx.fillStyle = color;
+  ctx.fill();
+  // glossy highlight
+  const grad = ctx.createLinearGradient(x, y, x, y+h);
+  grad.addColorStop(0, 'rgba(255,255,255,0.42)');
+  grad.addColorStop(0.45, 'rgba(255,255,255,0.06)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.18)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  // small specular spot
+  ctx.beginPath();
+  const sx = x + w*0.32, sy = y + h*0.28;
+  const sr = Math.min(w,h)*0.18;
+  const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+  sg.addColorStop(0, 'rgba(255,255,255,0.55)');
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sg;
+  ctx.arc(sx, sy, sr, 0, Math.PI*2);
+  ctx.fill();
+  // outline
+  roundRectPath(x+0.5, y+0.5, w-1, h-1, radius);
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+function roundRectPath(x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.arcTo(x+w, y, x+w, y+h, r);
+  ctx.arcTo(x+w, y+h, x, y+h, r);
+  ctx.arcTo(x, y+h, x, y, r);
+  ctx.arcTo(x, y, x+w, y, r);
+  ctx.closePath();
+}
+
+/* =========================================================
+   TOOLS / PAINTING
+   ========================================================= */
+let isDragging = false;
+let dragStarted = false;
+let lastCell = null;
+
+function applyTool(r, c){
+  if(!inBounds(r, c)) return;
+  if(state.tool === 'paint'){
+    if(state.grid[r][c] !== state.activeColor){
+      state.grid[r][c] = state.activeColor;
+      registerColorMeta(state.activeColor, state.activeMeta);
+      return true;
+    }
+  } else if(state.tool === 'erase'){
+    if(state.grid[r][c] !== null){
+      state.grid[r][c] = null;
+      return true;
+    }
+  } else if(state.tool === 'fill'){
+    floodFill(r, c, state.grid[r][c], state.activeColor);
+    registerColorMeta(state.activeColor, state.activeMeta);
+    return true;
+  } else if(state.tool === 'eyedropper'){
+    const v = state.grid[r][c];
+    if(v){
+      const meta = state.meta[v.toUpperCase()] || {code:'Özel', name:v};
+      setActiveColor(v, meta);
+      pushRecent(v);
+    }
+    return false;
+  }
+  return false;
+}
+
+function floodFill(sr, sc, target, repl){
+  if(target === repl) return;
+  const stack = [[sr,sc]];
+  while(stack.length){
+    const [r,c] = stack.pop();
+    if(!inBounds(r,c)) continue;
+    if(state.grid[r][c] !== target) continue;
+    state.grid[r][c] = repl;
+    stack.push([r+1,c],[r-1,c],[r,c+1],[r,c-1]);
+  }
+}
+
+function registerColorMeta(hex, meta){
+  if(!hex) return;
+  const k = hex.toUpperCase();
+  if(!state.meta[k]) state.meta[k] = meta || {code:'Özel', name:hex};
+}
+
+/* canvas events */
+function getCanvasPos(e){
+  const rect = canvas.getBoundingClientRect();
+  return {x: e.clientX - rect.left, y: e.clientY - rect.top};
+}
+canvas.addEventListener('mousedown', e => {
+  isDragging = true; dragStarted = false;
+  if(state.tool !== 'eyedropper' && state.tool !== 'fill') pushHistory();
+  handleStroke(e);
+});
+canvas.addEventListener('mousemove', e => {
+  const {x, y} = getCanvasPos(e);
+  const cell = pixelToCell(x, y);
+  if(inBounds(cell.r, cell.c)){
+    document.getElementById('hoverInfo').textContent = `[${cell.r+1}, ${cell.c+1}]`;
+  } else {
+    document.getElementById('hoverInfo').textContent = '';
+  }
+  if(isDragging) handleStroke(e);
+});
+window.addEventListener('mouseup', () => {
+  if(isDragging && dragStarted) updateCounts();
+  isDragging = false; dragStarted = false; lastCell = null;
+});
+canvas.addEventListener('mouseleave', () => {
+  document.getElementById('hoverInfo').textContent = '';
+});
+function handleStroke(e){
+  const {x, y} = getCanvasPos(e);
+  const {r, c} = pixelToCell(x, y);
+  if(lastCell && lastCell.r === r && lastCell.c === c) return;
+  lastCell = {r, c};
+  const changed = applyTool(r, c);
+  if(changed){
+    dragStarted = true;
+    scheduleDraw();
+    if(state.tool === 'fill'){ updateCounts(); }
+  }
+}
+
+/* touch support */
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.touches[0];
+  isDragging = true; dragStarted = false;
+  if(state.tool !== 'eyedropper' && state.tool !== 'fill') pushHistory();
+  fakeStroke(t);
+});
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if(!isDragging) return;
+  fakeStroke(e.touches[0]);
+});
+canvas.addEventListener('touchend', () => {
+  if(isDragging && dragStarted) updateCounts();
+  isDragging = false; lastCell = null;
+});
+function fakeStroke(t){
+  const rect = canvas.getBoundingClientRect();
+  const x = t.clientX - rect.left, y = t.clientY - rect.top;
+  const {r, c} = pixelToCell(x, y);
+  if(lastCell && lastCell.r === r && lastCell.c === c) return;
+  lastCell = {r, c};
+  const changed = applyTool(r, c);
+  if(changed){ dragStarted = true; scheduleDraw(); }
+}
+
+/* =========================================================
+   UI: Stitch tabs, tools, palette
+   ========================================================= */
+function setStitchType(stitch){
+  state.stitchType = stitch;
+  document.querySelectorAll('#stitchTabs .stitch-tab, #modalStitchTabs .stitch-tab').forEach(x =>
+    x.classList.toggle('active', x.dataset.stitch === stitch)
+  );
+  scheduleDraw();
+  updateMeta();
+  updateMainSizeInputs();
+  if(loadedImage) generatePreview();
+}
+document.getElementById('stitchTabs').addEventListener('click', e => {
+  const b = e.target.closest('.stitch-tab'); if(!b) return;
+  setStitchType(b.dataset.stitch);
+});
+document.getElementById('modalStitchTabs').addEventListener('click', e => {
+  const b = e.target.closest('.stitch-tab'); if(!b) return;
+  setStitchType(b.dataset.stitch);
+});
+
+document.querySelectorAll('[data-tool]').forEach(b => {
+  b.addEventListener('click', () => {
+    state.tool = b.dataset.tool;
+    document.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const wrap = document.getElementById('canvasWrap');
+    wrap.classList.remove('tool-erase','tool-fill','tool-eyedropper');
+    if(state.tool !== 'paint') wrap.classList.add('tool-' + state.tool);
+  });
+});
+
+/* Size inputs */
+function bindNumInput(downId, upId, inputId, onChange){
+  const inp = document.getElementById(inputId);
+  document.getElementById(downId).addEventListener('click', () => {
+    inp.value = Math.max(parseInt(inp.min)||2, parseInt(inp.value)-1);
+    onChange();
+  });
+  document.getElementById(upId).addEventListener('click', () => {
+    inp.value = Math.min(parseInt(inp.max)||200, parseInt(inp.value)+1);
+    onChange();
+  });
+  inp.addEventListener('change', onChange);
+}
+
+/* main toolbar size: unit-aware */
+function updateMainSizeInputs(){
+  const colsInp = document.getElementById('colsInput');
+  const rowsInp = document.getElementById('rowsInput');
+  if(state.unit === 'cm'){
+    colsInp.value = beadsToCm(state.cols, 'w').toFixed(1);
+    rowsInp.value = beadsToCm(state.rows, 'h').toFixed(1);
+    colsInp.step = '0.1'; rowsInp.step = '0.1';
+    colsInp.min = '0.5'; rowsInp.min = '0.5';
+  } else {
+    colsInp.value = state.cols;
+    rowsInp.value = state.rows;
+    colsInp.step = '1'; rowsInp.step = '1';
+    colsInp.min = '2'; rowsInp.min = '2';
+  }
+}
+function readMainInput(id, axis){
+  const v = parseFloat(document.getElementById(id).value) || 0;
+  if(state.unit === 'cm') return clamp(cmToBeads(v, axis), 2, 200);
+  return clamp(Math.round(v), 2, 200);
+}
+/* +/- always step by 1 bead regardless of unit */
+document.getElementById('colsDown').addEventListener('click', () => {
+  resizeGrid(Math.max(2, state.cols - 1), state.rows); updateMainSizeInputs();
+});
+document.getElementById('colsUp').addEventListener('click', () => {
+  resizeGrid(Math.min(200, state.cols + 1), state.rows); updateMainSizeInputs();
+});
+document.getElementById('rowsDown').addEventListener('click', () => {
+  resizeGrid(state.cols, Math.max(2, state.rows - 1)); updateMainSizeInputs();
+});
+document.getElementById('rowsUp').addEventListener('click', () => {
+  resizeGrid(state.cols, Math.min(200, state.rows + 1)); updateMainSizeInputs();
+});
+document.getElementById('colsInput').addEventListener('change', () => {
+  resizeGrid(readMainInput('colsInput','w'), state.rows); updateMainSizeInputs();
+});
+document.getElementById('rowsInput').addEventListener('change', () => {
+  resizeGrid(state.cols, readMainInput('rowsInput','h')); updateMainSizeInputs();
+});
+
+/* Unit toggle (main toolbar) */
+document.getElementById('mainUnitToggle').addEventListener('click', e => {
+  const b = e.target.closest('button[data-unit]'); if(!b) return;
+  state.unit = b.dataset.unit;
+  document.querySelectorAll('#mainUnitToggle button').forEach(x => x.classList.toggle('active', x === b));
+  updateMainSizeInputs();
+});
+
+/* Bead size selector */
+document.getElementById('beadSizeSelect').addEventListener('change', e => {
+  state.beadSize = e.target.value;
+  updateMainSizeInputs();
+  updateMeta();
+  if(loadedImage) generatePreview();
+});
+function clamp(v, mn, mx){ return Math.max(mn, Math.min(mx, v||0)); }
+
+/* Undo/Redo/Clear */
+document.getElementById('btnUndo').addEventListener('click', undo);
+document.getElementById('btnRedo').addEventListener('click', redo);
+document.getElementById('btnClear').addEventListener('click', () => {
+  if(!confirm('Tüm desen silinsin mi?')) return;
+  pushHistory();
+  state.grid = Array.from({length: state.rows}, () => Array(state.cols).fill(null));
+  scheduleDraw(); updateCounts();
+});
+
+/* Active color */
+function setActiveColor(hex, meta){
+  state.activeColor = hex.toUpperCase();
+  state.activeMeta = meta || {code:'Özel', name:hex};
+  document.getElementById('activeSwatch').style.background = hex;
+  document.getElementById('activeCode').textContent = state.activeMeta.code;
+  document.getElementById('activeName').textContent = state.activeMeta.name;
+  const mob = document.getElementById('mobColorBtn');
+  if(mob) mob.style.background = hex;
+  document.querySelectorAll('#delicaGrid .swatch').forEach(s => {
+    s.classList.toggle('selected', s.dataset.hex.toUpperCase() === hex.toUpperCase());
+  });
+}
+
+/* Render Delica grid */
+function renderDelica(filter=''){
+  const grid = document.getElementById('delicaGrid');
+  grid.innerHTML = '';
+  const f = filter.trim().toLowerCase();
+  DELICA.forEach(c => {
+    if(f && !c.code.toLowerCase().includes(f) && !c.name.toLowerCase().includes(f)
+       && !translateColorName(c.name).includes(f)) return;
+    const s = document.createElement('div');
+    s.className = 'swatch';
+    s.style.background = c.hex;
+    s.dataset.hex = c.hex;
+    s.dataset.code = c.code;
+    s.dataset.name = c.name;
+    if(c.hex.toUpperCase() === state.activeColor.toUpperCase()) s.classList.add('selected');
+    s.addEventListener('click', () => {
+      setActiveColor(c.hex, {code:c.code, name:c.name});
+      pushRecent(c.hex);
+    });
+    s.addEventListener('mouseenter', e => showTooltip(e, `${c.code} · ${c.name}`));
+    s.addEventListener('mousemove', moveTooltip);
+    s.addEventListener('mouseleave', hideTooltip);
+    grid.appendChild(s);
+  });
+}
+/* loose Turkish keyword help */
+function translateColorName(n){
+  return n.toLowerCase()
+    .replace('white','beyaz').replace('black','siyah').replace('red','kırmızı')
+    .replace('pink','pembe').replace('orange','turuncu').replace('yellow','sarı')
+    .replace('green','yeşil').replace('blue','mavi').replace('purple','mor')
+    .replace('brown','kahverengi').replace('beige','bej').replace('grey','gri')
+    .replace('gold','altın').replace('silver','gümüş');
+}
+
+document.getElementById('delicaSearch').addEventListener('input', e => {
+  renderDelica(e.target.value);
+});
+
+/* Palette tabs */
+document.querySelectorAll('.pal-tab').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.pal-tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.pal-panel').forEach(x => x.classList.remove('active'));
+    document.getElementById(b.dataset.pal === 'delica' ? 'palDelica' : 'palCustom').classList.add('active');
+    state.paletteMode = b.dataset.pal;
+  });
+});
+
+/* Custom picker */
+const picker = document.getElementById('customPicker');
+const hexInput = document.getElementById('hexInput');
+picker.addEventListener('input', () => { hexInput.value = picker.value.toUpperCase(); });
+hexInput.addEventListener('change', () => {
+  let v = hexInput.value.trim();
+  if(!v.startsWith('#')) v = '#' + v;
+  if(/^#[0-9A-Fa-f]{6}$/.test(v)){
+    picker.value = v; hexInput.value = v.toUpperCase();
+  } else {
+    hexInput.value = picker.value.toUpperCase();
+  }
+});
+document.getElementById('addCustomBtn').addEventListener('click', () => {
+  const hex = picker.value.toUpperCase();
+  setActiveColor(hex, {code:'Özel', name:hex});
+  pushRecent(hex);
+});
+
+function pushRecent(hex){
+  hex = hex.toUpperCase();
+  state.customColors = [hex, ...state.customColors.filter(x => x !== hex)].slice(0, 18);
+  renderRecent();
+}
+function renderRecent(){
+  const el = document.getElementById('recentGrid');
+  el.innerHTML = '';
+  state.customColors.forEach(h => {
+    const s = document.createElement('div');
+    s.className = 'swatch';
+    s.style.background = h;
+    s.dataset.hex = h;
+    if(h === state.activeColor) s.classList.add('selected');
+    s.addEventListener('click', () => {
+      const meta = state.meta[h] || {code:'Özel', name:h};
+      setActiveColor(h, meta);
+    });
+    s.addEventListener('mouseenter', e => showTooltip(e, (state.meta[h]?.code || 'Özel') + ' · ' + h));
+    s.addEventListener('mousemove', moveTooltip);
+    s.addEventListener('mouseleave', hideTooltip);
+    el.appendChild(s);
+  });
+}
+
+/* Tooltip */
+const tooltip = document.getElementById('tooltip');
+function showTooltip(e, text){
+  tooltip.textContent = text;
+  tooltip.classList.add('visible');
+  moveTooltip(e);
+}
+function moveTooltip(e){
+  tooltip.style.left = (e.clientX + 12) + 'px';
+  tooltip.style.top = (e.clientY + 12) + 'px';
+}
+function hideTooltip(){ tooltip.classList.remove('visible'); }
+
+/* =========================================================
+   COUNTS / TOTALS
+   ========================================================= */
+function updateMeta(){
+  document.getElementById('metaSize').textContent = `${state.cols} × ${state.rows}`;
+  document.getElementById('metaCells').textContent = (state.cols*state.rows).toLocaleString('tr-TR');
+  const {mmW, mmH} = getPhysicalSize();
+  const physEl = document.getElementById('metaPhysical');
+  if(physEl){
+    physEl.textContent = `~ ${(mmW/10).toFixed(1)} × ${(mmH/10).toFixed(1)} cm`;
+  }
+}
+function getCounts(){
+  const m = new Map();
+  for(let r = 0; r < state.rows; r++){
+    for(let c = 0; c < state.cols; c++){
+      const v = state.grid[r][c];
+      if(v) m.set(v.toUpperCase(), (m.get(v.toUpperCase()) || 0) + 1);
+    }
+  }
+  return [...m.entries()].sort((a,b) => b[1] - a[1]);
+}
+function updateCounts(){
+  const counts = getCounts();
+  const total = counts.reduce((s,[,n]) => s+n, 0);
+  document.getElementById('totalBeads').textContent = total.toLocaleString('tr-TR');
+  document.getElementById('colorCount').textContent = counts.length;
+  const list = document.getElementById('countsList');
+  if(counts.length === 0){
+    list.innerHTML = `<div class="empty-state"><span class="ico">◯</span>Henüz boncuk eklenmedi.<br/>Soldan bir renk seçip ızgaraya tıkla.</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  counts.forEach(([hex, n]) => {
+    const meta = state.meta[hex] || {code:'Özel', name:hex};
+    const row = document.createElement('div');
+    row.className = 'count-row';
+    if(hex.toUpperCase() === state.activeColor.toUpperCase()) row.classList.add('active');
+    row.innerHTML = `
+      <div class="sw" style="background:${hex}"></div>
+      <div class="info">
+        <div class="code">${meta.code}</div>
+        <div class="name">${meta.name}</div>
+      </div>
+      <div class="qty">${n.toLocaleString('tr-TR')}</div>
+    `;
+    row.addEventListener('click', () => setActiveColor(hex, meta));
+    list.appendChild(row);
+  });
+}
+
+/* =========================================================
+   ZOOM
+   ========================================================= */
+function setZoom(z){
+  state.zoom = Math.max(0.3, Math.min(3, z));
+  document.getElementById('zoomLabel').textContent = Math.round(state.zoom*100) + '%';
+  scheduleDraw();
+}
+document.getElementById('zoomIn').addEventListener('click', () => setZoom(state.zoom * 1.15));
+document.getElementById('zoomOut').addEventListener('click', () => setZoom(state.zoom / 1.15));
+document.getElementById('zoomFit').addEventListener('click', () => {
+  const wrap = document.getElementById('stageScroll');
+  const pad = 80;
+  const aw = wrap.clientWidth - pad, ah = wrap.clientHeight - pad;
+  state.zoom = 1;
+  const {w, h} = getCanvasDims();
+  setZoom(Math.min(aw/w, ah/h));
+});
+
+/* =========================================================
+   IMAGE → PATTERN
+   ========================================================= */
+const modal = document.getElementById('imageModal');
+const fileInput = document.getElementById('fileInput');
+const uploadZone = document.getElementById('uploadZone');
+const previewArea = document.getElementById('previewArea');
+const origImg = document.getElementById('origImg');
+const previewCanvas = document.getElementById('previewCanvas');
+const modalApply = document.getElementById('modalApply');
+
+let loadedImage = null;
+let loadedPattern = null; // 2D array of hex
+
+document.getElementById('btnImage').addEventListener('click', () => modal.classList.add('open'));
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalCancel').addEventListener('click', closeModal);
+function closeModal(){
+  modal.classList.remove('open');
+  previewArea.style.display = 'none';
+  uploadZone.style.display = 'block';
+  loadedImage = null; loadedPattern = null;
+  modalApply.disabled = true;
+  fileInput.value = '';
+}
+uploadZone.addEventListener('click', () => fileInput.click());
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('dragover');
+  if(e.dataTransfer.files[0]) loadImage(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', e => {
+  if(e.target.files[0]) loadImage(e.target.files[0]);
+});
+function loadImage(file){
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      loadedImage = img;
+      origImg.src = ev.target.result;
+      uploadZone.style.display = 'none';
+      previewArea.style.display = 'block';
+      // sensible default size proportional to image aspect
+      const ratio = img.width / img.height;
+      let cw = 40, rh = 40;
+      if(ratio > 1){ cw = 50; rh = Math.round(50/ratio); }
+      else { rh = 50; cw = Math.round(50*ratio); }
+      updateModalSizeInputs(cw, rh);
+      generatePreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* modal size: unit-aware */
+function updateModalSizeInputs(cols, rows){
+  const colsInp = document.getElementById('prevColsInput');
+  const rowsInp = document.getElementById('prevRowsInput');
+  if(state.modalUnit === 'cm'){
+    if(cols !== undefined && cols !== null) colsInp.value = beadsToCm(cols,'w').toFixed(1);
+    if(rows !== undefined && rows !== null) rowsInp.value = beadsToCm(rows,'h').toFixed(1);
+    colsInp.step = '0.1'; rowsInp.step = '0.1';
+    colsInp.min = '0.5'; rowsInp.min = '0.5';
+  } else {
+    if(cols !== undefined && cols !== null) colsInp.value = cols;
+    if(rows !== undefined && rows !== null) rowsInp.value = rows;
+    colsInp.step = '1'; rowsInp.step = '1';
+    colsInp.min = '4'; rowsInp.min = '4';
+  }
+}
+function readModalCols(){
+  const v = parseFloat(document.getElementById('prevColsInput').value) || 0;
+  if(state.modalUnit === 'cm') return clamp(cmToBeads(v,'w'), 4, 200);
+  return clamp(Math.round(v), 4, 200);
+}
+function readModalRows(){
+  const v = parseFloat(document.getElementById('prevRowsInput').value) || 0;
+  if(state.modalUnit === 'cm') return clamp(cmToBeads(v,'h'), 4, 200);
+  return clamp(Math.round(v), 4, 200);
+}
+document.getElementById('prevColsDown').addEventListener('click', () => {
+  const cur = readModalCols();
+  updateModalSizeInputs(Math.max(4, cur - 1), undefined);
+  generatePreview();
+});
+document.getElementById('prevColsUp').addEventListener('click', () => {
+  const cur = readModalCols();
+  updateModalSizeInputs(Math.min(200, cur + 1), undefined);
+  generatePreview();
+});
+document.getElementById('prevRowsDown').addEventListener('click', () => {
+  const cur = readModalRows();
+  updateModalSizeInputs(undefined, Math.max(4, cur - 1));
+  generatePreview();
+});
+document.getElementById('prevRowsUp').addEventListener('click', () => {
+  const cur = readModalRows();
+  updateModalSizeInputs(undefined, Math.min(200, cur + 1));
+  generatePreview();
+});
+document.getElementById('prevColsInput').addEventListener('change', generatePreview);
+document.getElementById('prevRowsInput').addEventListener('change', generatePreview);
+
+/* Modal unit toggle */
+document.getElementById('modalUnitToggle').addEventListener('click', e => {
+  const b = e.target.closest('button[data-unit]'); if(!b) return;
+  // capture current bead values before switching
+  const curCols = readModalCols();
+  const curRows = readModalRows();
+  state.modalUnit = b.dataset.unit;
+  document.querySelectorAll('#modalUnitToggle button').forEach(x => x.classList.toggle('active', x === b));
+  updateModalSizeInputs(curCols, curRows);
+});
+document.getElementById('useCustomPalette').addEventListener('change', generatePreview);
+document.getElementById('dither').addEventListener('change', generatePreview);
+
+/* Max colors slider */
+const maxColorsRange = document.getElementById('maxColorsRange');
+const maxColorsVal = document.getElementById('maxColorsVal');
+maxColorsRange.addEventListener('input', () => {
+  maxColorsVal.textContent = maxColorsRange.value;
+});
+maxColorsRange.addEventListener('change', generatePreview);
+
+/* Background removal */
+document.getElementById('removeBg').addEventListener('change', generatePreview);
+document.getElementById('bgColor').addEventListener('change', () => {
+  if(document.getElementById('removeBg').checked) generatePreview();
+});
+const bgTolerance = document.getElementById('bgTolerance');
+const bgTolVal = document.getElementById('bgTolVal');
+bgTolerance.addEventListener('input', () => { bgTolVal.textContent = bgTolerance.value; });
+bgTolerance.addEventListener('change', () => {
+  if(document.getElementById('removeBg').checked) generatePreview();
+});
+
+/* Row Instructions export */
+document.getElementById('btnExportRows').addEventListener('click', () => {
+  const counts = getCounts();
+  if(counts.length === 0){ toast('Önce desen oluştur'); return; }
+  const startFrom = document.getElementById('startFromSelect').value;
+  const order = startFrom === 'top'
+    ? Array.from({length: state.rows}, (_, i) => i)
+    : Array.from({length: state.rows}, (_, i) => state.rows - 1 - i);
+
+  const phys = getPhysicalSize();
+  let out = `MIYUKI PATTERN — SIRA TALİMATLARI\n`;
+  out += `Stitch: ${stitchLabel(state.stitchType)} · Delica ${state.beadSize}\n`;
+  out += `Boyut: ${state.cols} × ${state.rows} boncuk · ~${(phys.mmW/10).toFixed(1)} × ${(phys.mmH/10).toFixed(1)} cm\n`;
+  out += `Başlangıç: ${startFrom === 'top' ? 'Üstten — 1. sıra en üst sıradır' : 'Alttan — 1. sıra en alt sıradır'}\n`;
+  out += `Toplam boncuk: ${counts.reduce((s,[,n])=>s+n,0)}  ·  ${counts.length} renk\n`;
+  if(state.stitchType === 'peyote'){
+    out += `Not: Peyote'de sütunlar dönüşümlü olarak yarım boncuk kayar; her sıra soldan sağa okunur.\n`;
+  } else if(state.stitchType === 'brick'){
+    out += `Not: Brick stitch'te tek-numaralı sıralar yarım boncuk sağa kayar.\n`;
+  }
+  out += `\n${'-'.repeat(60)}\n\n`;
+
+  for(let i = 0; i < order.length; i++){
+    const r = order[i];
+    out += `Sıra ${(i+1).toString().padStart(3,' ')}: ${formatRowText(state.grid[r])}\n`;
+  }
+
+  out += `\n${'-'.repeat(60)}\nRENK LEJANDI:\n`;
+  counts.forEach(([h, n]) => {
+    const m = state.meta[h] || {code:'Özel', name:h};
+    out += `  ${m.code.padEnd(10)} ${(m.name||'').padEnd(28)} ${n.toString().padStart(5)} adet  ${h}\n`;
+  });
+  out += `\nUyarı: Hex değerleri görsel yaklaşımdır. Sipariş öncesi Miyuki kart referansından doğrula.\n`;
+
+  const blob = new Blob([out], {type:'text/plain;charset=utf-8'});
+  const link = document.createElement('a');
+  link.download = `miyuki-row-instructions-${state.cols}x${state.rows}.txt`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  toast('Sıra talimatları indirildi ✿');
+});
+
+function getActivePalette(){
+  const useCustom = document.getElementById('useCustomPalette').checked;
+  if(useCustom && state.customColors.length > 0){
+    return state.customColors.map(h => ({code:'Özel', name:h, hex:h, rgb:hexToRgb(h)}));
+  }
+  return DELICA;
+}
+
+function generatePreview(){
+  if(!loadedImage) return;
+  const cols = readModalCols();
+  const rows = readModalRows();
+  const palette = getActivePalette();
+
+  // Sample image into target grid
+  const tmp = document.createElement('canvas');
+  tmp.width = cols; tmp.height = rows;
+  const tctx = tmp.getContext('2d');
+  tctx.imageSmoothingQuality = 'high';
+  tctx.drawImage(loadedImage, 0, 0, cols, rows);
+  const imgData = tctx.getImageData(0, 0, cols, rows);
+  const data = imgData.data;
+
+  const dither = document.getElementById('dither').checked;
+  const removeBg = document.getElementById('removeBg').checked;
+  const bgRgb = hexToRgb(document.getElementById('bgColor').value);
+  const bgTol = parseInt(document.getElementById('bgTolerance').value) || 40;
+  const maxColors = parseInt(document.getElementById('maxColorsRange').value) || 12;
+  const ALPHA_THRESH = 128;
+
+  // Build "working palette" — if maxColors is below palette size,
+  // pick representative colors from the actual image content via median cut
+  let workingPalette = palette;
+  if(maxColors > 0 && maxColors < palette.length){
+    const samples = [];
+    for(let i = 0; i < data.length; i += 4){
+      const A = data[i+3];
+      if(A < ALPHA_THRESH) continue;
+      const R = data[i], G = data[i+1], B = data[i+2];
+      if(removeBg && simpleDist([R,G,B], bgRgb) < bgTol) continue;
+      samples.push([R,G,B]);
+    }
+    if(samples.length > 0){
+      const reps = medianCutQuantize(samples.slice(), Math.min(maxColors, samples.length));
+      const seen = new Set();
+      const wp = [];
+      for(const rep of reps){
+        const m = nearestPaletteColor(rep, palette);
+        if(!seen.has(m.hex)){ seen.add(m.hex); wp.push(m); }
+      }
+      if(wp.length > 0) workingPalette = wp;
+    }
+  }
+
+  const pattern = Array.from({length: rows}, () => Array(cols).fill(null));
+  const errR = new Float32Array(cols*rows);
+  const errG = new Float32Array(cols*rows);
+  const errB = new Float32Array(cols*rows);
+  const colorSet = new Set();
+
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const i = (r*cols + c)*4;
+      let R = data[i], G = data[i+1], B = data[i+2], A = data[i+3];
+      if(A < ALPHA_THRESH){ pattern[r][c] = null; continue; }
+      if(removeBg && simpleDist([R,G,B], bgRgb) < bgTol){ pattern[r][c] = null; continue; }
+
+      if(dither){ R += errR[r*cols+c]; G += errG[r*cols+c]; B += errB[r*cols+c]; }
+      const nearest = nearestPaletteColor([R,G,B], workingPalette);
+      pattern[r][c] = nearest.hex;
+      colorSet.add(nearest.hex.toUpperCase());
+      registerColorMeta(nearest.hex, {code:nearest.code, name:nearest.name});
+
+      if(dither){
+        const er = R - nearest.rgb[0];
+        const eg = G - nearest.rgb[1];
+        const eb = B - nearest.rgb[2];
+        const push = (rr, cc, k) => {
+          if(rr < 0 || rr >= rows || cc < 0 || cc >= cols) return;
+          errR[rr*cols+cc] += er * k;
+          errG[rr*cols+cc] += eg * k;
+          errB[rr*cols+cc] += eb * k;
+        };
+        push(r, c+1, 7/16);
+        push(r+1, c-1, 3/16);
+        push(r+1, c,   5/16);
+        push(r+1, c+1, 1/16);
+      }
+    }
+  }
+  loadedPattern = pattern;
+  drawPreview(pattern, cols, rows);
+  document.getElementById('prevColorCount').textContent = `· ${colorSet.size} renk`;
+  modalApply.disabled = false;
+
+  const beads = countNonNull(pattern);
+  const hint = document.getElementById('prevHint');
+  hint.textContent = `${beads.toLocaleString('tr-TR')} boncuk · ~${beadsToCm(cols,'w').toFixed(1)} × ${beadsToCm(rows,'h').toFixed(1)} cm`;
+}
+
+function drawPreview(pattern, cols, rows){
+  // Use real bead aspect for the preview too
+  const cellMM = getCellMM(state.stitchType);
+  const longer = Math.max(cellMM.w, cellMM.h);
+  const SIZE = 9;
+  const cw = SIZE * (cellMM.w / longer);
+  const ch = SIZE * (cellMM.h / longer);
+  let totalW, totalH;
+  if(state.stitchType === 'square'){ totalW = cols*cw; totalH = rows*ch; }
+  else if(state.stitchType === 'brick'){ totalW = cols*cw + cw/2; totalH = rows*ch; }
+  else { totalW = cols*cw; totalH = rows*ch + ch/2; }
+
+  previewCanvas.width = Math.max(1, Math.round(totalW));
+  previewCanvas.height = Math.max(1, Math.round(totalH));
+  const pctx = previewCanvas.getContext('2d');
+  pctx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+
+  const rad = Math.min(cw, ch) * 0.42;
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const v = pattern[r][c];
+      if(!v) continue;
+      let x, y;
+      if(state.stitchType === 'square'){ x = c*cw; y = r*ch; }
+      else if(state.stitchType === 'brick'){ x = c*cw + ((r%2===1) ? cw/2 : 0); y = r*ch; }
+      else { x = c*cw; y = r*ch + ((c%2===1) ? ch/2 : 0); }
+      pctx.fillStyle = v;
+      pctx.beginPath();
+      const ax = x+0.4, ay = y+0.4, aw = cw-0.8, ah = ch-0.8;
+      pctx.moveTo(ax+rad, ay);
+      pctx.arcTo(ax+aw, ay, ax+aw, ay+ah, rad);
+      pctx.arcTo(ax+aw, ay+ah, ax, ay+ah, rad);
+      pctx.arcTo(ax, ay+ah, ax, ay, rad);
+      pctx.arcTo(ax, ay, ax+aw, ay, rad);
+      pctx.closePath();
+      pctx.fill();
+    }
+  }
+}
+
+modalApply.addEventListener('click', () => {
+  if(!loadedPattern) return;
+  pushHistory();
+  state.cols = loadedPattern[0].length;
+  state.rows = loadedPattern.length;
+  state.grid = loadedPattern.map(row => row.slice());
+  updateMainSizeInputs();
+  scheduleDraw(); updateMeta(); updateCounts();
+  closeModal();
+  toast('Desen uygulandı ✿ İstersen artık piksel piksel düzenle');
+});
+
+/* =========================================================
+   EXPORT: PNG / PDF / TXT
+   ========================================================= */
+document.getElementById('btnExportPng').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.download = `miyuki-pattern-${state.cols}x${state.rows}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  toast('PNG indirildi ✿');
+});
+
+document.getElementById('btnExportList').addEventListener('click', () => {
+  const counts = getCounts();
+  if(counts.length === 0){ toast('Önce desen oluştur'); return; }
+  const total = counts.reduce((s,[,n]) => s+n, 0);
+  const phys = getPhysicalSize();
+  let out = `MIYUKI PATTERN — ALIŞVERİŞ LİSTESİ\n`;
+  out += `Stitch: ${stitchLabel(state.stitchType)}\n`;
+  out += `Boncuk: Miyuki Delica ${state.beadSize}\n`;
+  out += `Boyut: ${state.cols} × ${state.rows} boncuk  ·  ~${(phys.mmW/10).toFixed(1)} × ${(phys.mmH/10).toFixed(1)} cm\n`;
+  out += `Toplam boncuk: ${total}\n`;
+  out += `Renk sayısı: ${counts.length}\n`;
+  out += `\n${'-'.repeat(50)}\n\n`;
+  counts.forEach(([h, n]) => {
+    const m = state.meta[h] || {code:'Özel', name:h};
+    out += `${m.code.padEnd(10)} ${h.padEnd(8)} ${n.toString().padStart(5)}  ${m.name}\n`;
+  });
+  out += `\nUyarı: Hex değerleri görsel yaklaşımdır. Sipariş öncesi gerçek Miyuki kart referansı kullan.\n`;
+  const blob = new Blob([out], {type:'text/plain'});
+  const link = document.createElement('a');
+  link.download = `miyuki-shopping-list.txt`;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  toast('Liste indirildi ✿');
+});
+
+function stitchLabel(s){
+  return {square:'Kare / Loom', brick:'Brick Stitch', peyote:'Peyote'}[s] || s;
+}
+
+document.getElementById('btnExportPdf').addEventListener('click', exportPDF);
+
+async function exportPDF(){
+  const counts = getCounts();
+  if(counts.length === 0){ toast('Önce desen oluştur'); return; }
+  toast('PDF hazırlanıyor...');
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({orientation: state.cols > state.rows ? 'landscape' : 'portrait', unit:'mm', format:'a4'});
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  const margin = 12;
+
+  /* ---- PAGE 1: title + colored chart ---- */
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(18);
+  pdf.text('Miyuki Pattern Studio', margin, margin+5);
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(10);
+  pdf.setTextColor(110);
+  const phys = getPhysicalSize();
+  pdf.text(`${stitchLabel(state.stitchType)}  ·  Delica ${state.beadSize}  ·  ${state.cols} × ${state.rows} boncuk  ·  ~${(phys.mmW/10).toFixed(1)} × ${(phys.mmH/10).toFixed(1)} cm  ·  ${counts.reduce((s,[,n])=>s+n,0)} boncuk · ${counts.length} renk`,
+           margin, margin+11);
+  pdf.setTextColor(0);
+
+  // render colored canvas to image
+  const tmp = renderPatternForPdf(false);
+  const ratio = tmp.width / tmp.height;
+  const availW = pageW - 2*margin;
+  const availH = pageH - margin - 22 - margin;
+  let imgW = availW, imgH = availW / ratio;
+  if(imgH > availH){ imgH = availH; imgW = availH * ratio; }
+  pdf.addImage(tmp.toDataURL('image/png'), 'PNG', (pageW - imgW)/2, margin + 18, imgW, imgH);
+
+  /* ---- PAGE 2: symbol chart for following ---- */
+  pdf.addPage();
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(14);
+  pdf.text('Sembol Çizelgesi (takip için)', margin, margin+5);
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(9); pdf.setTextColor(110);
+  pdf.text('Her renge karşılık gelen sembol aşağıdaki listede.', margin, margin+10);
+  pdf.setTextColor(0);
+
+  const symbolMap = buildSymbolMap(counts.map(([h]) => h));
+  const tmp2 = renderPatternForPdf(true, symbolMap);
+  const ratio2 = tmp2.width / tmp2.height;
+  let imgW2 = availW, imgH2 = availW / ratio2;
+  if(imgH2 > availH){ imgH2 = availH; imgW2 = availH * ratio2; }
+  pdf.addImage(tmp2.toDataURL('image/png'), 'PNG', (pageW - imgW2)/2, margin + 14, imgW2, imgH2);
+
+  /* ---- PAGE 3: Color legend & counts ---- */
+  pdf.addPage();
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(14);
+  pdf.text('Renk Lejandı & Boncuk Sayımı', margin, margin+5);
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(9); pdf.setTextColor(110);
+  pdf.text('Hex değerleri görsel yaklaşımdır. Sipariş öncesi Miyuki renk kartından doğrula.', margin, margin+10);
+  pdf.setTextColor(0);
+
+  // table headers
+  let y = margin + 18;
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(9);
+  pdf.text('SEMBOL', margin, y);
+  pdf.text('RENK', margin+18, y);
+  pdf.text('KOD', margin+38, y);
+  pdf.text('İSİM', margin+62, y);
+  pdf.text('HEX', margin+118, y);
+  pdf.text('ADET', pageW - margin - 14, y, {align:'right'});
+  pdf.setLineWidth(0.2); pdf.line(margin, y+1.5, pageW-margin, y+1.5);
+  y += 6;
+
+  pdf.setFont('helvetica','normal');
+  counts.forEach(([h, n]) => {
+    const m = state.meta[h] || {code:'Özel', name:h};
+    if(y > pageH - margin - 8){ pdf.addPage(); y = margin + 8; }
+    // symbol
+    pdf.setFont('helvetica','bold');
+    pdf.text(symbolMap[h] || '·', margin+3, y);
+    pdf.setFont('helvetica','normal');
+    // color block
+    const rgb = hexToRgb(h);
+    pdf.setFillColor(rgb[0], rgb[1], rgb[2]);
+    pdf.setDrawColor(180);
+    pdf.rect(margin+18, y-4, 14, 5.5, 'FD');
+    // text
+    pdf.text(m.code, margin+38, y);
+    pdf.text((m.name||'').substring(0,32), margin+62, y);
+    pdf.text(h, margin+118, y);
+    pdf.text(n.toString(), pageW - margin - 2, y, {align:'right'});
+    y += 6;
+  });
+
+  // total
+  if(y > pageH - margin - 16){ pdf.addPage(); y = margin + 8; }
+  pdf.setLineWidth(0.3); pdf.line(margin, y, pageW-margin, y);
+  y += 6;
+  pdf.setFont('helvetica','bold');
+  pdf.text('TOPLAM', margin+38, y);
+  pdf.text(counts.reduce((s,[,n])=>s+n,0).toString(), pageW - margin - 2, y, {align:'right'});
+
+  /* ---- Row instructions ---- */
+  pdf.addPage();
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(14);
+  pdf.text('Sıra Talimatları', margin, margin+5);
+  const startFrom = document.getElementById('startFromSelect').value;
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(9); pdf.setTextColor(110);
+  pdf.text(`Başlangıç: ${startFrom === 'top' ? 'Üstten (1. sıra en üst)' : 'Alttan (1. sıra en alt)'}  ·  Soldan sağa oku`,
+           margin, margin+10);
+  pdf.setTextColor(0);
+
+  const order = startFrom === 'top'
+    ? Array.from({length: state.rows}, (_, i) => i)
+    : Array.from({length: state.rows}, (_, i) => state.rows - 1 - i);
+
+  let yy = margin + 16;
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(9);
+  for(let i = 0; i < order.length; i++){
+    const r = order[i];
+    const text = `Sıra ${i+1}: ${formatRowText(state.grid[r])}`;
+    const lines = pdf.splitTextToSize(text, pageW - 2*margin);
+    for(const line of lines){
+      if(yy > pageH - margin - 8){ pdf.addPage(); yy = margin + 8; }
+      pdf.text(line, margin, yy);
+      yy += 4.6;
+    }
+    yy += 0.5;
+  }
+
+  // footer
+  const pages = pdf.internal.getNumberOfPages();
+  for(let i = 1; i <= pages; i++){
+    pdf.setPage(i);
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(8); pdf.setTextColor(150);
+    pdf.text(`Miyuki Pattern Studio  ·  Sayfa ${i} / ${pages}`, pageW/2, pageH - 6, {align:'center'});
+  }
+
+  pdf.save(`miyuki-pattern-${state.cols}x${state.rows}.pdf`);
+  toast('PDF indirildi ✿');
+}
+
+function renderPatternForPdf(withSymbols, symbolMap){
+  // Render to a high-res canvas with grid lines + optional symbols
+  const SIZE = 24;
+  const {bw, bh} = (() => {
+    if(state.stitchType === 'square') return {bw:SIZE, bh:SIZE};
+    if(state.stitchType === 'brick') return {bw:SIZE*1.4, bh:SIZE*0.85};
+    return {bw:SIZE*0.85, bh:SIZE*1.4};
+  })();
+  let totalW, totalH;
+  if(state.stitchType === 'square'){ totalW = state.cols*bw; totalH = state.rows*bh; }
+  else if(state.stitchType === 'brick'){ totalW = state.cols*bw + bw/2; totalH = state.rows*bh; }
+  else { totalW = state.cols*bw; totalH = state.rows*bh + bh/2; }
+  const padding = 30;
+  const c = document.createElement('canvas');
+  c.width = totalW + padding*2; c.height = totalH + padding*2;
+  const cx = c.getContext('2d');
+  cx.fillStyle = '#FFFFFF'; cx.fillRect(0,0,c.width,c.height);
+  cx.translate(padding, padding);
+
+  for(let r = 0; r < state.rows; r++){
+    for(let cc = 0; cc < state.cols; cc++){
+      let x, y;
+      if(state.stitchType === 'square'){ x = cc*bw; y = r*bh; }
+      else if(state.stitchType === 'brick'){ x = cc*bw + ((r%2===1) ? bw/2 : 0); y = r*bh; }
+      else { x = cc*bw; y = r*bh + ((cc%2===1) ? bh/2 : 0); }
+      const v = state.grid[r][cc];
+      const rad = Math.min(bw, bh)*0.35;
+      // body
+      cx.beginPath();
+      const rr = rad;
+      cx.moveTo(x+rr, y);
+      cx.arcTo(x+bw, y, x+bw, y+bh, rr);
+      cx.arcTo(x+bw, y+bh, x, y+bh, rr);
+      cx.arcTo(x, y+bh, x, y, rr);
+      cx.arcTo(x, y, x+bw, y, rr);
+      cx.closePath();
+      if(v){
+        if(withSymbols){ cx.fillStyle = '#FFFFFF'; }
+        else { cx.fillStyle = v; }
+        cx.fill();
+      } else {
+        cx.fillStyle = '#FAFAFA'; cx.fill();
+      }
+      cx.strokeStyle = '#999'; cx.lineWidth = 0.8; cx.stroke();
+      // symbol
+      if(withSymbols && v && symbolMap){
+        cx.fillStyle = '#222';
+        cx.font = 'bold ' + Math.round(Math.min(bw,bh)*0.55) + 'px sans-serif';
+        cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText(symbolMap[v.toUpperCase()] || '·', x+bw/2, y+bh/2);
+      }
+    }
+  }
+  return c;
+}
+
+function buildSymbolMap(hexes){
+  const symbols = '▲●■◆★✦✚✿◐◑◒◓☘♥♣♠♦◇○□△▽▷◁⬢⬡✱✺❀❄✪✷✸ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const map = {};
+  hexes.forEach((h, i) => { map[h.toUpperCase()] = symbols[i % symbols.length]; });
+  return map;
+}
+
+/* =========================================================
+   KEYBOARD
+   ========================================================= */
+window.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(e.ctrlKey || e.metaKey){
+    if(e.key === 'z' || e.key === 'Z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if(e.key === 'y' || e.key === 'Y'){ e.preventDefault(); redo(); }
+  } else {
+    if(e.key === 'b' || e.key === 'B') document.querySelector('[data-tool="paint"]').click();
+    else if(e.key === 'e' || e.key === 'E') document.querySelector('[data-tool="erase"]').click();
+    else if(e.key === 'g' || e.key === 'G') document.querySelector('[data-tool="fill"]').click();
+    else if(e.key === 'i' || e.key === 'I') document.querySelector('[data-tool="eyedropper"]').click();
+  }
+});
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* =========================================================
+   MOBILE TAB BAR — bottom sheets for palette/counts
+   ========================================================= */
+function closeMobileSheets(){
+  document.body.classList.remove('show-palette', 'show-counts');
+  document.getElementById('mobPaletteBtn').classList.remove('active');
+  document.getElementById('mobCountsBtn').classList.remove('active');
+}
+document.getElementById('mobPaletteBtn').addEventListener('click', () => {
+  const open = document.body.classList.contains('show-palette');
+  closeMobileSheets();
+  if(!open){
+    document.body.classList.add('show-palette');
+    document.getElementById('mobPaletteBtn').classList.add('active');
+  }
+});
+document.getElementById('mobCountsBtn').addEventListener('click', () => {
+  const open = document.body.classList.contains('show-counts');
+  closeMobileSheets();
+  if(!open){
+    document.body.classList.add('show-counts');
+    document.getElementById('mobCountsBtn').classList.add('active');
+  }
+});
+document.getElementById('mobColorBtn').addEventListener('click', () => {
+  // tap active color bubble = open palette
+  closeMobileSheets();
+  document.body.classList.add('show-palette');
+  document.getElementById('mobPaletteBtn').classList.add('active');
+});
+document.getElementById('mobileOverlay').addEventListener('click', closeMobileSheets);
+
+/* When user picks a color/count on mobile, close the sheet automatically */
+function isMobile(){ return window.innerWidth <= 900; }
+document.getElementById('palettePanel').addEventListener('click', (e) => {
+  if(!isMobile()) return;
+  if(e.target.closest('.swatch') || e.target.closest('#addCustomBtn')){
+    setTimeout(closeMobileSheets, 180);
+  }
+});
+document.getElementById('countsPanel').addEventListener('click', (e) => {
+  if(!isMobile()) return;
+  if(e.target.closest('.count-row')){
+    setTimeout(closeMobileSheets, 180);
+  }
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init(){
+  initGrid(30, 30);
+  renderDelica();
+  renderRecent();
+  setActiveColor(state.activeColor, state.activeMeta);
+  scheduleDraw();
+  updateMeta();
+  updateCounts();
+}
+init();
+
+</script>
+</body>
+</html>
